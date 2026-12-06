@@ -23,7 +23,11 @@ COPY . .
 # php-fpm (www-data) не може туди записати жодного ролика.
 RUN composer dump-autoload --optimize --no-dev --no-interaction \
     && mkdir -p public/videos public/images/videos \
-    && chown -R www-data:www-data storage bootstrap/cache public/videos public/images/videos
+    && chown -R www-data:www-data storage bootstrap/cache public/videos public/images/videos \
+    && cp -a public/images /opt/bundled-images
+# Копія статичних картинок з репозиторію: на проді public/images — том
+# uploads_images, він перекриває теку образу, і нові файли з git туди
+# самі не потрапляють. entrypoint докопійовує їх у том без перезапису.
 
 COPY docker/laravel/php.ini /usr/local/etc/php/conf.d/app.ini
 COPY docker/laravel/nginx.conf /etc/nginx/sites-available/default

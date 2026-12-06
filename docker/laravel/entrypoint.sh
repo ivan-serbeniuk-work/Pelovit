@@ -16,6 +16,12 @@ chown -R www-data:www-data storage bootstrap/cache public/videos || true
 chown www-data:www-data public/images public/images/videos || true
 php artisan storage:link || true
 
+# Нові статичні картинки з репозиторію (див. Dockerfile) — у том. -n: файли,
+# які вже є в томі (зокрема завантажені через адмінку), не чіпаємо.
+if [ -d /opt/bundled-images ]; then
+    cp -rn /opt/bundled-images/. public/images/ 2>/dev/null || true
+fi
+
 # Run migrations, then cache config/routes/views for production
 php artisan migrate --force
 php artisan config:cache
