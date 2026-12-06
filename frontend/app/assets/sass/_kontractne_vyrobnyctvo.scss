@@ -148,52 +148,27 @@
 
     .process-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      // Кроків вісім — 4x2 без «висячого» неповного ряду.
+      grid-template-columns: repeat(4, 1fr);
       gap: 24px;
       max-width: 1200px;
       margin: 0 auto;
       padding: 40px 20px;
     }
 
-    // Було десять однакових карток сіткою 5x2 — стіна, з якої не читався
-    // порядок дій. Тепер це стрічка: наскрізна лінія, номери-кружки на ній,
-    // текст під ними. Лінія рветься на краях ряду, щоб не висіти в повітрі.
+    // Квадратні картки — клієнтові так зрозуміліше, ніж стрічка з
+    // лінією, яка тут була з 08.11.2026. Однакова висота в ряду — від grid.
     .step-card {
-      position: relative;
-      background: transparent;
-      box-shadow: none;
-      border-radius: 0;
-      padding: 72px 8px 0;
+      background: $surface;
+      border-radius: $radius-lg;
+      box-shadow: $shadow-card;
+      padding: 32px 20px;
       text-align: center;
     }
 
-    .step-card::before {
-      content: "";
-      position: absolute;
-      top: 24px;
-      left: -12px;
-      right: -12px;
-      height: 2px;
-      background: $brown-200;
-    }
-
-    .step-card:nth-child(5n + 1)::before {
-      left: 50%;
-    }
-
-    .step-card:nth-child(5n)::before {
-      right: 50%;
-    }
-
     .step-number {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 1;
       width: 48px;
       height: 48px;
-      // Фон секції, а не білий: кружок має перекривати лінію під собою.
       background-color: $surface-tint;
       border: 2px solid $brown-200;
       color: $brown-700;
@@ -203,6 +178,7 @@
       justify-content: center;
       font-size: 1.4rem;
       font-weight: 700;
+      margin: 0 auto 20px;
     }
 
     .step-text {
@@ -229,25 +205,6 @@
     @media (max-width: $bp-lg) {
       .process-grid {
         grid-template-columns: repeat(2, 1fr);
-      }
-
-      // Ряд із п'яти розсипається — наскрізної лінії більше немає,
-      // тому повертаємо звичайні картки.
-      .step-card {
-        background: $surface;
-        border-radius: $radius-lg;
-        box-shadow: $shadow-card;
-        padding: 32px 20px;
-      }
-
-      .step-card::before {
-        display: none;
-      }
-
-      .step-number {
-        position: static;
-        transform: none;
-        margin: 0 auto 20px;
       }
     }
     @media (max-width: $bp-sm) {

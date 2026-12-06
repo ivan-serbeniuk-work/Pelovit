@@ -11,29 +11,37 @@ const { assetUrl } = useAsset()
 
 const contactMethods = ['call', 'telegram', 'viber', 'whatsapp']
 
-// «Працюємо для» — статичний список професій із макета: у БД такої таксономії немає.
+// «Наші клієнти» — статичний список професій із макета: у БД такої таксономії немає.
+// who — та сама сфера в називному відмінку: її бачить менеджер у заявці.
 const audiences = [
-  { image: 'images/massage1.png', name: 'Масажистів та спа майстрів' },
-  { image: 'images/cosmetology2.png', name: 'Косметологів' },
-  { image: 'images/med3.png', name: 'Медичних та оздоровчих центрів' },
-  { image: 'images/tryhologit4.png', name: 'Трихологів' },
-  { image: 'images/podologiv5.png', name: 'Подологів' },
-  { image: 'images/manikure6.png', name: 'Майстрів манікюру' },
-  { image: 'images/brow7.png', name: 'Лашмейкерів та бровістів' },
-  { image: 'images/epilation8.png', name: 'Майстрів епіляції' },
+  { image: 'images/massage1.png', name: 'Масажистів та спа майстрів', who: 'Масажист / спа-майстер' },
+  { image: 'images/cosmetology2.png', name: 'Косметологів', who: 'Косметолог' },
+  { image: 'images/med3.png', name: 'Медичних та оздоровчих центрів', who: 'Медичний / оздоровчий центр' },
+  { image: 'images/tryhologit4.png', name: 'Трихологів', who: 'Трихолог' },
+  { image: 'images/podologiv5.png', name: 'Подологів', who: 'Подолог' },
+  { image: 'images/brow7.png', name: 'Лашмейкерів та бровістів', who: 'Лашмейкер / бровіст' },
+  { image: 'images/epilation8.png', name: 'Майстрів епіляції', who: 'Майстер епіляції' },
+  { image: 'images/eshop9.jpg', name: 'Інтернет-магазинів та дистриб’юторів', who: 'Інтернет-магазин / дистриб’ютор' },
 ]
 
+// Плитки «Наші клієнти» виглядали клікабельними (курсор, затемнення), але
+// нікуди не вели. Тепер клік веде до фінальної форми, а сфера їде в заявку.
+const audience = ref('')
+
+function pickAudience(item: { who: string }) {
+  audience.value = item.who
+  document.getElementById('consultation')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 const steps = [
-  'Ви залишаєте заявку',
-  'Обговорюєте з менеджером бажані засоби',
-  'Аксимед пропонує рецептуру та надає зразки',
-  'Заключаємо договір',
-  'Ви вносите передоплату 50%',
-  'Обираємо тару',
-  'Ви отримуєте 3 безкоштовні години з дизайнером на етикетку',
-  'Аксимед виробляє, фасує засіб та клеїть етикетки',
-  'Ви вносите остаточну оплату',
-  'Аксимед відправляє ваше замовлення та сертифікати',
+  'Залишаєте заявку.',
+  'Обговорюєте з менеджером бажані засоби.',
+  'Отримуєте розрахунок вартості та зразки продукції.',
+  'Укладаємо договір та погоджуємо умови оплати.',
+  'Обираєте тару, ми розробляємо дизайн етикетки.',
+  'Виготовляємо ваше замовлення протягом 14\u00A0днів.',
+  'Отримуєте готову продукцію та сертифікати якості.',
+  'Розвиваєте власний бренд косметики та масштабуєте бізнес.',
 ]
 
 // Відгуки, кейси і FAQ живуть у БД: раніше додати новий відгук міг лише
@@ -298,7 +306,7 @@ const quizSummary = ref('')
 // на CTA-смуги, тому контекст (конфігурація калькулятора й відповіді
 // опитування) має доїхати до фінальної заявки — інакше менеджер отримає
 // самий телефон, а розрахунок загубиться.
-const leadDetails = computed(() => [quizSummary.value, calculatorSummary.value]
+const leadDetails = computed(() => [audience.value && `Сфера клієнта: ${audience.value}`, quizSummary.value, calculatorSummary.value]
   .filter(part => (part ?? '').trim() !== '')
   .join('\n\n'))
 
@@ -419,14 +427,14 @@ const { data: brandProducts, pending: brandProductsPending } = await useAsyncDat
       <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-bold mb-2">Створюємо власні бренди косметики «під ключ»</h2>
       </div>
-      <div class="own_brands_title">Працюємо для:</div>
+      <div class="own_brands_title">Наші клієнти</div>
 
       <div class="row cards">
         <div v-for="item in audiences" :key="item.name" class="cat_card">
-          <div class="category-card">
-            <AppPicture :src="item.image" :alt="item.name" img-class="rounded-4 w-100" />
+          <a href="#consultation" class="category-card d-block text-decoration-none" @click.prevent="pickAudience(item)">
+            <AppPicture :src="item.image" alt="" img-class="rounded-4 w-100" />
             <p class="mt-3 fw-medium cat_name">{{ item.name }}</p>
-          </div>
+          </a>
         </div>
       </div>
     </div>

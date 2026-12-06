@@ -193,7 +193,6 @@ const shotLink = (shot: any) => shot.url || instagramUrl.value || ''
         <div class="row g-4">
           <div v-for="value in values" :key="value.id" class="col-md-6">
             <div class="value-card text-center">
-              <div class="value-icon" v-html="value.icon"></div>
               <h3 class="value-title fw-bold">{{ value.title }}</h3>
               <p>{{ value.text }}</p>
             </div>
