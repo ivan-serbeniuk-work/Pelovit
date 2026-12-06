@@ -208,7 +208,7 @@
             <h3 class="footer-heading fw-semibold mb-3">Навігація</h3>
             <ul class="list-unstyled">
               <li class="mb-2"><NuxtLink to="/about" class="text-dark text-decoration-none">Про нас</NuxtLink></li>
-              <li class="mb-2"><NuxtLink to="/catalog" class="text-dark text-decoration-none">Препарати</NuxtLink></li>
+              <li class="mb-2"><NuxtLink to="/catalog" class="text-dark text-decoration-none">Каталог</NuxtLink></li>
               <li class="mb-2"><NuxtLink to="/kontractne-vyrobnyctvo" class="text-dark text-decoration-none">Контрактне виробництво</NuxtLink></li>
               <li class="mb-2"><NuxtLink to="/opt" class="text-dark text-decoration-none">Опт закупівлі</NuxtLink></li>
               <li class="mb-2"><NuxtLink to="/masters" class="text-dark text-decoration-none">Майстрам</NuxtLink></li>
@@ -220,11 +220,8 @@
           <div class="col-md-6 col-lg-3">
             <h3 class="footer-heading fw-semibold mb-3">Категорія товарів</h3>
             <ul class="list-unstyled">
-              <li class="mb-2"><NuxtLink to="/catalog" class="text-dark text-decoration-none">Парфумована лінійка ART17</NuxtLink></li>
-              <li class="mb-2"><NuxtLink to="/catalog" class="text-dark text-decoration-none">Лікувальні препарати</NuxtLink></li>
-              <li class="mb-2"><NuxtLink to="/catalog" class="text-dark text-decoration-none">Доглядова косметика</NuxtLink></li>
-              <li class="mb-2"><NuxtLink to="/catalog" class="text-dark text-decoration-none">PRO серія Майстер</NuxtLink></li>
-              <li><NuxtLink to="/catalog" class="text-dark text-decoration-none">Комплекси</NuxtLink></li>
+              <li v-for="cat in rootCategories" :key="cat.id" class="mb-2"><NuxtLink :to="`/catalog/${cat.slug}`" class="text-dark text-decoration-none">{{ cat.name }}</NuxtLink></li>
+              <li><NuxtLink to="/kontractne-vyrobnyctvo" class="text-dark text-decoration-none">Private Label</NuxtLink></li>
             </ul>
           </div>
           <div class="col-md-6 col-lg-3">
@@ -272,6 +269,7 @@ import { useCartStore } from '~/stores/cart'
 import { useWishlistStore } from '~/stores/wishlist'
 
 const { data: settings } = await useSettings()
+const { data: rootCategories } = await useRootCategories()
 
 const cartStore = useCartStore()
 const wishlistStore = useWishlistStore()

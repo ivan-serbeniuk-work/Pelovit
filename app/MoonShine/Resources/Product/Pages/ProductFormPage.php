@@ -74,7 +74,15 @@ class ProductFormPage extends FormPage
                     Column::make([
                         Text::make('Назва', 'name')->required(),
                         Text::make('Slug', 'slug')->hint('Заповниться автоматично від назви'),
-                        BelongsTo::make('Категорія', 'category', fn ($item) => $item->name, resource: CategoryResource::class)->required(),
+                        // Повний шлях: «Догляд за обличчям» є і в Доглядовій, і в PRO.
+                        BelongsTo::make('Основна категорія', 'category', fn ($item) => $item->path_name, resource: CategoryResource::class)
+                            ->required()
+                            ->searchable()
+                            ->hint('Від неї — хлібні крихти на сторінці товару, фід для Prom і «схожі товари».'),
+                        BelongsToMany::make('Додаткові категорії', 'categories', fn ($item) => $item->path_name, resource: CategoryResource::class)
+                            ->selectMode()
+                            ->searchable()
+                            ->hint('Де товар має з\'являтися ще. Напр. крем з SPF проти пігментації: основна — «Сонцезахисні засоби», додаткова — «Догляд проти пігментації».'),
                         // Блок «З цим товаром часто купують» на сторінці товару.
                         // Порожньо — вітрина показує сусідів по категорії.
                         BelongsToMany::make('Супутні товари', 'related', fn ($item) => $item->name, resource: ProductResource::class)

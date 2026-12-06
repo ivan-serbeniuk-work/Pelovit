@@ -24,16 +24,20 @@ const filters = computed<Record<string, string>>(() => {
 })
 
 // Вибрана категорія — потрібна і для SEO, і для дока адмінки.
-const activeCategory = computed<any | null>(() => {
-  const slug = filters.value.category
-  if (!slug) return null
-  for (const cat of categories.value) {
-    if (cat.slug === slug) return cat
-    const child = cat.children?.find((c: any) => c.slug === slug)
-    if (child) return child
+// Шлях від кореня до категорії за слагом — дерево тепер на три рівні
+// (PRO → Масаж тіла → Масажні олії).
+function findPath(slug: string, nodes: any[] = categories.value): any[] {
+  for (const node of nodes) {
+    if (node.slug === slug) return [node]
+    const rest = findPath(slug, node.children ?? [])
+    if (rest.length) return [node, ...rest]
   }
-  return null
-})
+  return []
+}
+
+const activePath = computed<any[]>(() => (filters.value.category ? findPath(filters.value.category) : []))
+const activeCategory = computed<any | null>(() => activePath.value.at(-1) ?? null)
+const activeRootSlug = computed(() => activePath.value[0]?.slug)
 
 // Невідомий слаг бекенд просто ігнорує й віддає весь каталог із кодом 200 —
 // тобто /catalog/<що завгодно> ставало ще однією копією каталогу, яку
@@ -55,7 +59,7 @@ const pageHeading = computed(() => {
 useSeoPage({
   pageKey: 'catalog',
   fallbackTitle: 'Каталог товарів — PELOVIT',
-  fallbackDescription: 'Каталог косметики PELOVIT. Лікувальні препарати, доглядова косметика, парфумована лінійка ART17. Замовляйте з доставкою по Україні.',
+  fallbackDescription: 'Каталог косметики PELOVIT: доглядова косметика, медичні вироби, догляд за руками та ногами, професійна PRO-серія. Замовляйте з доставкою по Україні.',
 
   // Категорія отримує власний canonical. Раніше він вів на /catalog — тобто
   // ми самі казали Google, що категорія це копія каталогу, і вона не могла
@@ -129,12 +133,7 @@ const SORT_LABELS: Record<string, string> = {
 }
 
 function categoryName(slug: string) {
-  for (const cat of categories.value) {
-    if (cat.slug === slug) return cat.name
-    const child = cat.children?.find((c: any) => c.slug === slug)
-    if (child) return child.name
-  }
-  return slug
+  return findPath(slug).at(-1)?.name ?? slug
 }
 
 /**
@@ -172,18 +171,18 @@ function removeChip(chip: { patch?: Record<string, any>, path?: string }) {
       <div class="row cards">
         <div v-for="cat in categories" :key="cat.id" class="cat_card">
           <NuxtLink :to="`/catalog/${cat.slug}`" class="text-decoration-none d-block">
-            <div class="category-card rounded-4 overflow-hidden" :class="{ active: filters.category === cat.slug }">
+            <div class="category-card rounded-4 overflow-hidden" :class="{ active: activeRootSlug === cat.slug }">
               <img :src="assetUrl(cat.image)" class="rounded-4 w-100" :alt="cat.name" loading="lazy" decoding="async">
               <p class="mt-3 fw-medium cat_name">{{ cat.name }}</p>
             </div>
           </NuxtLink>
-          <div v-if="cat.children?.length && filters.category === cat.slug" class="subcategories mt-2 ps-2">
+          <div v-if="cat.children?.length && activeRootSlug === cat.slug" class="subcategories mt-2 ps-2">
             <NuxtLink
               v-for="child in cat.children"
               :key="child.id"
               :to="`/catalog/${child.slug}`"
               class="badge text-decoration-none me-1 mb-1"
-              :class="filters.category === child.slug ? 'bg-dark' : 'bg-secondary'"
+              :class="activePath[1]?.slug === child.slug ? 'bg-dark' : 'bg-secondary'"
             >{{ child.name }}</NuxtLink>
           </div>
         </div>

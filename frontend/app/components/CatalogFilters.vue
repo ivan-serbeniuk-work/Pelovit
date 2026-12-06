@@ -67,18 +67,34 @@ function resetFilters() {
         </button>
 
         <div v-if="cat.children?.length" class="ps-2 mt-1">
-          <button
-            v-for="child in cat.children"
-            :key="child.id"
-            type="button"
-            class="filter-option filter-option--sm"
-            :class="{ 'is-active': selectedCategory === child.slug }"
-            :aria-pressed="selectedCategory === child.slug"
-            :disabled="!child.products_count"
-            @click="toggleCategory(child.slug)"
-          >
-            <span class="filter-option__name">{{ child.name }}</span>
-          </button>
+          <template v-for="child in cat.children" :key="child.id">
+            <button
+              type="button"
+              class="filter-option filter-option--sm"
+              :class="{ 'is-active': selectedCategory === child.slug }"
+              :aria-pressed="selectedCategory === child.slug"
+              :disabled="!child.products_count"
+              @click="toggleCategory(child.slug)"
+            >
+              <span class="filter-option__name">{{ child.name }}</span>
+            </button>
+
+            <!-- Третій рівень (PRO → Масаж тіла → Масажні олії, Обличчя → Суха шкіра). -->
+            <div v-if="child.children?.length" class="ps-3">
+              <button
+                v-for="leaf in child.children"
+                :key="leaf.id"
+                type="button"
+                class="filter-option filter-option--sm"
+                :class="{ 'is-active': selectedCategory === leaf.slug }"
+                :aria-pressed="selectedCategory === leaf.slug"
+                :disabled="!leaf.products_count"
+                @click="toggleCategory(leaf.slug)"
+              >
+                <span class="filter-option__name">{{ leaf.name }}</span>
+              </button>
+            </div>
+          </template>
         </div>
       </div>
     </div>

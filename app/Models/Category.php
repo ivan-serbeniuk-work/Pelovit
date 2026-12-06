@@ -36,4 +36,44 @@ class Category extends Model
     {
         return $this->hasMany(Product::class);
     }
+
+    /**
+     * Id категорії разом з усіма нащадками на будь-якій глибині
+     * (дерево тепер на три рівні: PRO → Масаж тіла → Масажні олії).
+     *
+     * @return list<int>
+     */
+    public static function subtreeIds(int $rootId): array
+    {
+        $byParent = static::query()->get(['id', 'parent_id'])->groupBy('parent_id');
+
+        $ids = [];
+        $stack = [$rootId];
+        while ($stack) {
+            $id = array_pop($stack);
+            if (in_array($id, $ids, true)) {
+                continue; // захист від циклу, якщо в адмінці зробили батьком нащадка
+            }
+            $ids[] = $id;
+            foreach ($byParent->get($id, []) as $child) {
+                $stack[] = $child->id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /** «PRO — професійна косметика → Масаж тіла» — щоб в адмінці не плутати однакові назви. */
+    public function getPathNameAttribute(): string
+    {
+        $names = [$this->name];
+        $parent = $this->parent;
+        $guard = 0;
+        while ($parent && $guard++ < 5) {
+            array_unshift($names, $parent->name);
+            $parent = $parent->parent;
+        }
+
+        return implode(' → ', $names);
+    }
 }

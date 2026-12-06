@@ -82,6 +82,30 @@ class Product extends Model
     }
 
     /**
+     * Додаткові категорії: основна лишається в category_id, а тут — ті,
+     * де товар має з'являтися ще (крем з SPF — і в «SPF», і в «Пігментації»).
+     */
+    public function categories()
+    {
+        return $this->belongsToMany(Category::class);
+    }
+
+    /**
+     * Товари категорії разом з усім піддеревом — і за основною категорією,
+     * і за додатковими.
+     *
+     * @param  list<int>  $categoryIds
+     */
+    public function scopeInCategories($query, array $categoryIds)
+    {
+        return $query->where(fn ($q) => $q
+            ->whereIn('category_id', $categoryIds)
+            ->orWhereIn('id', fn ($sub) => $sub->select('product_id')
+                ->from('category_product')
+                ->whereIn('category_id', $categoryIds)));
+    }
+
+    /**
      * Супутні товари, вибрані руками в адмінці. Якщо порожньо —
      * ProductApiController бере товари тієї самої категорії.
      */

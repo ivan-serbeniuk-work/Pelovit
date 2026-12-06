@@ -33,6 +33,8 @@ class CategoryIndexPage extends BaseIndexPage
         return [
             ID::make()->sortable(),
             Text::make('Назва', 'name')->sortable(),
+            // Дерево тепер на три рівні — без шляху однакові назви не розрізнити.
+            Text::make('Розділ', 'parent_id', fn ($item) => $item->parent?->path_name ?? '—'),
             Text::make('Slug', 'slug'),
             Number::make('Порядок', 'sort_order')->sortable(),
             Switcher::make('Активна', 'is_active')->updateOnPreview(),

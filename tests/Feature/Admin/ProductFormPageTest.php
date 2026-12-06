@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\MoonShine\Resources\Product\ProductResource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -54,5 +55,36 @@ class ProductFormPageTest extends TestCase
             ->assertOk()
             ->assertSee('/products/krem.jpg', false)
             ->assertDontSee('/products/products/krem.jpg', false);
+    }
+
+    public function test_extra_categories_are_saved_and_shown_with_full_path(): void
+    {
+        $face = Category::factory()->create(['parent_id' => null, 'name' => 'Догляд за обличчям']);
+        $spf = Category::factory()->create(['parent_id' => $face->id, 'name' => 'SPF']);
+        $pigment = Category::factory()->create(['parent_id' => $face->id, 'name' => 'Пігментація']);
+        $product = Product::factory()->create(['category_id' => $spf->id]);
+
+        $admin = $this->admin();
+
+        $this->actingAs($admin, 'moonshine')
+            ->get(app(ProductResource::class)->getFormPageUrl($product->id))
+            ->assertOk()
+            ->assertSee('Додаткові категорії')
+            ->assertSee('Догляд за обличчям → Пігментація');
+
+        $this->actingAs($admin, 'moonshine')->put(
+            "/admin/resource/product-resource/crud/{$product->getKey()}",
+            [
+                'name' => $product->name,
+                'slug' => $product->slug,
+                'price' => 100,
+                'stock' => 1,
+                'category_id' => $spf->id,
+                'categories' => [$pigment->id],
+            ],
+        );
+
+        $this->assertEquals([$pigment->id], $product->fresh()->categories->pluck('id')->all());
+        $this->assertSame($spf->id, $product->fresh()->category_id);
     }
 }

@@ -18,12 +18,19 @@ use App\Http\Controllers\Api\PromFeedController;
 use App\Http\Controllers\Api\PromoCodeApiController;
 use App\Http\Controllers\Api\SearchApiController;
 use App\Http\Controllers\Api\SubscribeController;
+use App\Models\Category;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/settings', fn () => response()->json(Setting::allKeyed()));
 Route::get('/home', [HomeApiController::class, 'index']);
 Route::get('/catalog', [CatalogApiController::class, 'index']);
+// Верхні розділи каталогу — для підвалу вітрини.
+Route::get('/categories', fn () => Category::whereNull('parent_id')
+    ->where('is_active', true)
+    ->orderBy('sort_order')
+    ->orderBy('id')
+    ->get(['id', 'name', 'slug']));
 Route::get('/calculator', [CalculatorApiController::class, 'index']);
 Route::get('/contract', [ContractApiController::class, 'index']);
 Route::get('/products/{slug}', [ProductApiController::class, 'show']);

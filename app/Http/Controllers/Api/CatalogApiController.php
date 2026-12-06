@@ -7,45 +7,26 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class CatalogApiController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $categories = Category::where('is_active', true)
-            ->whereNull('parent_id')
-            ->with('children')
-            ->orderBy('sort_order')
-            ->get();
-
-        // Скільки товарів у кожній категорії — щоб вітрина не вела в порожню
-        // видачу. У батьківської рахуємо разом із дочірніми.
-        $counts = Product::where('is_active', true)
-            ->selectRaw('category_id, COUNT(*) as total')
-            ->groupBy('category_id')
-            ->pluck('total', 'category_id');
-
-        foreach ($categories as $category) {
-            $own = (int) ($counts[$category->id] ?? 0);
-            $children = $category->children->sum(fn ($child) => (int) ($counts[$child->id] ?? 0));
-
-            $category->setAttribute('products_count', $own + $children);
-            $category->children->each(
-                fn ($child) => $child->setAttribute('products_count', (int) ($counts[$child->id] ?? 0))
-            );
-        }
+        $categories = $this->categoryTree();
 
         $categoryIds = [];
         if ($request->category) {
             $cat = Category::where('slug', $request->category)->first();
             if ($cat) {
-                $categoryIds = $cat->children->pluck('id')->push($cat->id)->toArray();
+                $categoryIds = Category::subtreeIds($cat->id);
             }
         }
 
         $products = Product::where('is_active', true)
             ->with('category')
-            ->when($categoryIds, fn ($q) => $q->whereIn('category_id', $categoryIds))
+            ->when($categoryIds, fn ($q) => $q->inCategories($categoryIds))
             ->search($request->query('q'))
             ->when($request->brand, fn ($q, $brand) => $q->where('brand', $brand))
             ->when($request->min_price, fn ($q, $min) => $q->where('price', '>=', $min))
@@ -101,5 +82,66 @@ class CatalogApiController extends Controller
             // тобто «фільтр» виглядає застосованим, хоча його немає.
             'filters' => (object) $request->only(['category', 'sort', 'brand', 'min_price', 'max_price', 'q']),
         ]);
+    }
+
+    /**
+     * Активні категорії деревом (до будь-якої глибини) з кількістю товарів.
+     * Лічильник — унікальні товари піддерева з урахуванням додаткових
+     * категорій: товар у «SPF» і «Пігментації» в «Догляді за обличчям»
+     * рахується один раз. Вітрина за ним не веде в порожню видачу.
+     */
+    private function categoryTree(): Collection
+    {
+        $all = Category::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+        $byParent = $all->groupBy(fn (Category $c) => $c->parent_id ?? 0);
+
+        $activeProducts = Product::where('is_active', true)->pluck('category_id', 'id');
+
+        /** @var array<int, array<int, true>> $own категорія => [товар => true] */
+        $own = [];
+        foreach ($activeProducts as $productId => $categoryId) {
+            $own[$categoryId][$productId] = true;
+        }
+        DB::table('category_product')
+            ->whereIn('product_id', $activeProducts->keys())
+            ->get(['category_id', 'product_id'])
+            ->each(function ($row) use (&$own) {
+                $own[$row->category_id][$row->product_id] = true;
+            });
+
+        $build = function (int $parentId, int $depth) use (&$build, $byParent, $own): Collection {
+            return $byParent->get($parentId, collect())->values()->map(
+                function (Category $category) use ($build, $depth, $own) {
+                    $children = $depth < 5 ? $build($category->id, $depth + 1) : collect();
+
+                    $products = $own[$category->id] ?? [];
+                    foreach ($children as $child) {
+                        $products += $child->getAttribute('product_ids');
+                    }
+
+                    $category->setRelation('children', $children);
+                    $category->setAttribute('product_ids', $products);
+                    $category->setAttribute('products_count', count($products));
+
+                    return $category;
+                }
+            );
+        };
+
+        $tree = $build(0, 0);
+
+        // product_ids — лише для підрахунку, у JSON не віддаємо.
+        $strip = function (Collection $nodes) use (&$strip): void {
+            foreach ($nodes as $node) {
+                $node->offsetUnset('product_ids');
+                $strip($node->children);
+            }
+        };
+        $strip($tree);
+
+        return $tree;
     }
 }

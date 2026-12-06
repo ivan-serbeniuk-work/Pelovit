@@ -53,7 +53,7 @@ class CategoryFormPage extends FormPage
             Box::make([
                 Text::make('Назва', 'name')->required(),
                 Text::make('Slug', 'slug')->hint('Заповниться автоматично якщо порожньо'),
-                BelongsTo::make('Батьківська категорія', 'parent', fn ($item) => $item->name, resource: CategoryResource::class)
+                BelongsTo::make('Батьківська категорія', 'parent', fn ($item) => $item->path_name, resource: CategoryResource::class)
                     ->nullable()
                     ->valuesQuery(function ($query) {
                         $currentId = $this->getResource()->getItem()?->getKey();

@@ -82,6 +82,22 @@ export default defineNuxtConfig({
         '/images/**': { proxy: 'http://localhost:8000/images/**' },
         '/products/**': { proxy: 'http://localhost:8000/products/**' },
 
+        // Нове дерево каталогу (грудень 2026): старі слаги категорій,
+        // які зникли або перейменовані, — на їхніх наступників.
+        '/catalog/likuvalni': { redirect: { to: '/catalog/medychni-vyroby', statusCode: 301 } },
+        '/catalog/med-vyroby': { redirect: { to: '/catalog/medychni-vyroby', statusCode: 301 } },
+        '/catalog/shkt': { redirect: { to: '/catalog/medychni-vyroby', statusCode: 301 } },
+        '/catalog/stomatologiya': { redirect: { to: '/catalog/medychni-vyroby', statusCode: 301 } },
+        '/catalog/zagalne': { redirect: { to: '/catalog/medychni-vyroby', statusCode: 301 } },
+        '/catalog/kompleksi': { redirect: { to: '/catalog/korektsiia-fihury', statusCode: 301 } },
+        '/catalog/zdorove-skhudnennia': { redirect: { to: '/catalog/korektsiia-fihury', statusCode: 301 } },
+        '/catalog/zdorovi-dity': { redirect: { to: '/catalog/korektsiia-fihury', statusCode: 301 } },
+        '/catalog/zdorovyj-khrebet': { redirect: { to: '/catalog/korektsiia-fihury', statusCode: 301 } },
+        '/catalog/zdorove-dykhannia': { redirect: { to: '/catalog/korektsiia-fihury', statusCode: 301 } },
+        '/catalog/ruki': { redirect: { to: '/catalog/ruky-ta-nohy', statusCode: 301 } },
+        '/catalog/nogi': { redirect: { to: '/catalog/ruky-ta-nohy', statusCode: 301 } },
+        '/catalog/tilo': { redirect: { to: '/catalog/kosmetika', statusCode: 301 } },
+
         // Ребрендинг PELOVIT-R -> PELOVIT: старі URL статей
         '/journal/likuvalni-procedury-z-pelovit-r-dlya-oblychchya': {
           redirect: { to: '/journal/likuvalni-procedury-z-pelovit-dlya-oblychchya', statusCode: 301 },
