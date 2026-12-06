@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\NovaPoshtaApiController;
 use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\Api\OrderTrackController;
 use App\Http\Controllers\Api\ProductApiController;
+use App\Http\Controllers\Api\PromFeedController;
 use App\Http\Controllers\Api\PromoCodeApiController;
 use App\Http\Controllers\Api\SearchApiController;
 use App\Http\Controllers\Api\SubscribeController;
@@ -30,6 +31,9 @@ Route::get('/journal', [JournalApiController::class, 'index']);
 Route::get('/journal/{slug}', [JournalApiController::class, 'show']);
 Route::get('/contacts', [ContactsApiController::class, 'index']);
 Route::get('/about', [AboutApiController::class, 'index']);
+
+// YML-фід товарів для Prom.ua. Під /api, бо решту шляхів хост-nginx віддає Nuxt.
+Route::get('/feeds/prom.xml', PromFeedController::class)->middleware('throttle:30,1');
 
 // Підказки пошуку: ендпоїнт смикається на кожне натискання клавіші,
 // тож тротлінг тут обов'язковий, інакше це найдешевший спосіб покласти сайт.
