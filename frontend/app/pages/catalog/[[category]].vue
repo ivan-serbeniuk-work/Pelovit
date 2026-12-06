@@ -23,8 +23,6 @@ const filters = computed<Record<string, string>>(() => {
   return f && !Array.isArray(f) ? f : {}
 })
 
-const priceRange = computed(() => data.value?.price_range)
-
 // Вибрана категорія — потрібна і для SEO, і для дока адмінки.
 const activeCategory = computed<any | null>(() => {
   const slug = filters.value.category
@@ -200,7 +198,7 @@ function removeChip(chip: { patch?: Record<string, any>, path?: string }) {
       <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
     </div>
     <div class="offcanvas-body">
-      <CatalogFilters :categories="categories" :brands="brands" :price-range="priceRange" id-prefix="m" />
+      <CatalogFilters :categories="categories" :brands="brands" id-prefix="m" />
     </div>
   </div>
 
@@ -266,7 +264,7 @@ function removeChip(chip: { patch?: Record<string, any>, path?: string }) {
         <aside class="col-lg-3 d-none d-lg-block">
           <div class="catalog-sidebar">
             <h5 class="fw-bold mb-3">Фільтри</h5>
-            <CatalogFilters :categories="categories" :brands="brands" :price-range="priceRange" id-prefix="d" />
+            <CatalogFilters :categories="categories" :brands="brands" id-prefix="d" />
           </div>
         </aside>
 

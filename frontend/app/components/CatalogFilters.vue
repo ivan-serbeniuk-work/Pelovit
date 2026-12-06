@@ -7,7 +7,6 @@
 const props = defineProps<{
   categories: any[]
   brands: string[]
-  priceRange?: { min: number, max: number }
   /** Панель рендериться двічі — префікс тримає id унікальними в межах сторінки. */
   idPrefix: string
 }>()
@@ -21,21 +20,11 @@ const router = useRouter()
 const selectedCategory = computed(() => (route.params.category as string) ?? '')
 const selectedBrand = computed(() => (route.query.brand as string) ?? '')
 
-const minPrice = ref((route.query.min_price as string) ?? '')
-const maxPrice = ref((route.query.max_price as string) ?? '')
-
 // Бренд у каталозі поки один — фільтр, який нічого не відсіює, лише шумить.
 const showBrands = computed(() => props.brands.length > 1)
 
 const hasFilters = computed(() => ['category', 'brand', 'sort', 'min_price', 'max_price', 'q']
   .some(key => Boolean(route.query[key])))
-
-// Ціну вводять в обох копіях панелі (сайдбар + offcanvas) і міняють
-// кнопками «Скинути» — без синхронізації поля розʼїжджаються з URL.
-watch(() => [route.query.min_price, route.query.max_price], ([min, max]) => {
-  minPrice.value = (min as string) ?? ''
-  maxPrice.value = (max as string) ?? ''
-})
 
 function pushQuery(patch: Record<string, any>) {
   router.push({ query: { ...route.query, ...patch, page: undefined } })
@@ -51,13 +40,6 @@ function toggleCategory(slug: string) {
 
 function toggleBrand(brand: string) {
   pushQuery({ brand: selectedBrand.value === brand ? undefined : brand })
-}
-
-function applyPrice() {
-  pushQuery({
-    min_price: minPrice.value || undefined,
-    max_price: maxPrice.value || undefined,
-  })
 }
 
 function resetFilters() {
@@ -114,35 +96,6 @@ function resetFilters() {
       >
         <span class="filter-option__name">{{ brand }}</span>
       </button>
-    </div>
-
-    <div class="mb-4">
-      <h6 class="fw-semibold mb-3">Ціна (₴)</h6>
-      <div class="d-flex gap-2 align-items-center price-row">
-        <input
-          v-model="minPrice"
-          type="number"
-          class="form-control form-control-sm"
-          :placeholder="priceRange ? String(priceRange.min) : 'від'"
-          min="0"
-          aria-label="Ціна від"
-          @keyup.enter="applyPrice"
-        >
-        <span class="text-muted">—</span>
-        <input
-          v-model="maxPrice"
-          type="number"
-          class="form-control form-control-sm"
-          :placeholder="priceRange ? String(priceRange.max) : 'до'"
-          min="0"
-          aria-label="Ціна до"
-          @keyup.enter="applyPrice"
-        >
-        <button class="btn btn-sm btn-dark price-apply" @click="applyPrice">OK</button>
-      </div>
-      <p v-if="priceRange" class="filter-hint mt-2 mb-0">
-        Товари від {{ priceRange.min }} до {{ priceRange.max }} ₴
-      </p>
     </div>
 
     <button
