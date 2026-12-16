@@ -179,7 +179,7 @@ const requiredDocs = [
       <li v-if="phones.length" class="mb-2">
         Телефон:
         <template v-for="(phone, i) in phones" :key="phone">
-          <a :href="`tel:${phone.replace(/\D/g, '')}`" class="text-dark text-nowrap">{{ phone }}</a><span v-if="i < phones.length - 1">, </span>
+          <a :href="telHref(phone)" class="text-dark text-nowrap">{{ phone }}</a><span v-if="i < phones.length - 1">, </span>
         </template>
       </li>
       <li v-if="settings?.email" class="mb-2">

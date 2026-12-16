@@ -8,7 +8,6 @@ useSeoPage({
 
 const config = useRuntimeConfig()
 const { assetUrl } = useAsset()
-const { data: settings } = await useSettings()
 
 // Менеджери напрямків — ті самі, що на сторінці контактів (ресурс «Команда» в адмінці).
 useAdminEditTargets(() => ['settings'])
@@ -52,7 +51,7 @@ const visibleTerms = computed(() => showAllTerms.value ? terms : terms.slice(0, 
           </div>
           <h3 class="opt_head">Вигідні умови закупівель</h3>
         </div>
-        <div class="benefit-card blue">
+        <div class="benefit-card white">
           <div class="icon">
             <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
               <path d="M16.668 43.3333C16.668 41.5652 17.3703 39.8695 18.6206 38.6193C19.8708 37.3691 21.5665 36.6667 23.3346 36.6667C25.1027 36.6667 26.7984 37.3691 28.0487 38.6193C29.2989 39.8695 30.0013 41.5652 30.0013 43.3333V50C30.0013 51.7681 29.2989 53.4638 28.0487 54.7141C26.7984 55.9643 25.1027 56.6667 23.3346 56.6667C21.5665 56.6667 19.8708 55.9643 18.6206 54.7141C17.3703 53.4638 16.668 51.7681 16.668 50V43.3333Z" stroke="#1A7B9E" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/>
@@ -177,7 +176,7 @@ const visibleTerms = computed(() => showAllTerms.value ? terms : terms.slice(0, 
             <p class="position">{{ member.position }}</p>
             <a
               v-if="member.phone"
-              :href="`tel:${member.phone.replace(/\D/g, '')}`"
+              :href="telHref(member.phone)"
               class="phone text-decoration-none"
             >☎ {{ member.phone }}</a>
           </div>
@@ -274,32 +273,7 @@ const visibleTerms = computed(() => showAllTerms.value ? terms : terms.slice(0, 
           <div class="consultation-form">
             <h4>Зв'язатись з нами</h4>
             <LeadForm source="opt" :show-company="true" :contact-methods="['call','telegram','viber','whatsapp']" />
-            <div class="social-links mt-3">
-              <p>Ви можете написати нам самі:</p>
-              <div class="social-icons">
-                <a
-                  v-if="settings?.instagram_url"
-                  :href="settings.instagram_url"
-                  target="_blank"
-                  rel="noopener"
-                  class="social-link"
-                >Instagram</a>
-                <a
-                  v-if="settings?.telegram_url"
-                  :href="settings.telegram_url"
-                  target="_blank"
-                  rel="noopener"
-                  class="social-link"
-                >Telegram</a>
-                <a
-                  v-if="settings?.viber_url"
-                  :href="settings.viber_url"
-                  target="_blank"
-                  rel="noopener"
-                  class="social-link"
-                >Viber</a>
-              </div>
-            </div>
+            <ContactSocials />
           </div>
         </div>
       </div>

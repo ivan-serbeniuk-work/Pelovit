@@ -29,8 +29,8 @@ const canonicalUrl = computed(() => `${siteUrl}/product/${route.params.slug}`)
 const seoTitle = computed(() =>
   product.value?.meta_title || `${product.value?.name ?? 'Товар'} — PELOVIT`
 )
-const descriptionHtml = computed(() => sanitizeHtml(product.value?.description))
-const instructionHtml = computed(() => sanitizeHtml(product.value?.instruction))
+const descriptionHtml = computed(() => demoteH1(sanitizeHtml(product.value?.description)))
+const instructionHtml = computed(() => demoteH1(sanitizeHtml(product.value?.instruction)))
 const instructionOpen = ref(false)
 
 const seoDesc = computed(() =>

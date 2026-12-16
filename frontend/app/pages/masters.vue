@@ -6,7 +6,6 @@ useSeoPage({
   canonicalPath: '/masters',
 })
 
-const { data: settings } = await useSettings()
 </script>
 
 <template>
@@ -82,32 +81,7 @@ const { data: settings } = await useSettings()
           <div class="consultation-form">
             <h4>Зв'язатись з нами</h4>
             <LeadForm source="masters" :contact-methods="['call','telegram','viber','whatsapp']" />
-            <div class="social-links mt-3">
-              <p>Ви можете написати нам самі:</p>
-              <div class="social-icons">
-                <a
-                  v-if="settings?.instagram_url"
-                  :href="settings.instagram_url"
-                  target="_blank"
-                  rel="noopener"
-                  class="social-link"
-                >Instagram</a>
-                <a
-                  v-if="settings?.telegram_url"
-                  :href="settings.telegram_url"
-                  target="_blank"
-                  rel="noopener"
-                  class="social-link"
-                >Telegram</a>
-                <a
-                  v-if="settings?.viber_url"
-                  :href="settings.viber_url"
-                  target="_blank"
-                  rel="noopener"
-                  class="social-link"
-                >Viber</a>
-              </div>
-            </div>
+            <ContactSocials />
           </div>
         </div>
       </div>

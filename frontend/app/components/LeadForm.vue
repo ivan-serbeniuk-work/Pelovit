@@ -89,19 +89,22 @@ async function submit() {
   align-items: center;
   gap: 12px;
   padding: 32px 0;
-  color: var(--brand-700);
+  color: var(--surface); /* форма завжди на темному тлі */
   text-align: center;
   font-size: 1.05rem;
   font-weight: 500;
 }
 
 .lead-success__icon {
-  color: var(--text-subtle);
+  color: inherit;
 }
 
 .lead-error {
-  color: var(--danger);
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--danger);
+  color: var(--surface);
   font-size: .875rem;
-  margin-bottom: 8px;
+  margin: 12px 0 0;
 }
 </style>

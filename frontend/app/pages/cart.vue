@@ -118,8 +118,9 @@ const CART_SVG = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><p
       </div>
 
       <div class="col-lg-5">
-        <div class="summary-box">
-          <ClientOnly>
+        <!-- Порожній кошик: підсумок «0₴» і кнопка замовлення лише збивали. -->
+        <ClientOnly>
+        <div v-if="cartStore.items.length" class="summary-box">
           <div class="d-flex justify-content-between mb-2 gray_cl">
             <span>Знижка<span v-if="cartStore.promo"> ({{ cartStore.promo.code }})</span></span>
             <span>{{ cartStore.discount > 0 ? '−' + fmt(cartStore.discount) : '0₴' }}</span>
@@ -135,11 +136,11 @@ const CART_SVG = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><p
             <span>Сума замовлення</span>
             <span><strong>{{ fmt(Math.max(0, cartTotal - cartStore.discount)) }}</strong></span>
           </div>
-          </ClientOnly>
           <NuxtLink to="/order" class="btn btn-brown w-100 py-3 fs-5 mb-3 rad-16" style="display:flex;align-items:center;justify-content:center;">
             Зробити замовлення
           </NuxtLink>
         </div>
+        </ClientOnly>
       </div>
     </div>
   </div>

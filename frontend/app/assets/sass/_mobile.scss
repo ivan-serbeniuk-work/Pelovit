@@ -1,0 +1,504 @@
+@use 'variables' as *;
+
+// Мобільна верстка. Підключається останнім, тож перебиває стилі сторінок за
+// порядком; десктоп не зачіпає. Перевіряти на 320, 360, 390 і 430px.
+
+// Мінімальний розмір цілі під палець.
+$tap: 44px;
+
+// Сторінка 404 (error.vue) — єдиний блок тут, спільний для всіх ширин.
+.error-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem 1.25rem;
+  text-align: center;
+
+  &__brand {
+    font-size: $text-xl;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-decoration: none;
+  }
+
+  &__code {
+    margin: 1rem 0 0;
+    color: $brown-200;
+    font-size: 6rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  h1 { font-size: $text-3xl; font-weight: 700; }
+
+  &__text { max-width: 420px; color: $text-muted; }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem;
+
+    .btn { min-height: 48px; padding: .6rem 1.75rem; }
+  }
+}
+
+// Кнопка в модалці підписки була білою на білому: видно лише текст.
+.subscribe-modal .btn-register {
+  background: $brown-700;
+  color: $on-dark;
+}
+
+// На «Опті» це посилання, а не кнопка, і воно лишалось підкресленим.
+.loyalty-text .btn-register { text-decoration: none; }
+
+// Іконки соцмереж у темній формі успадковували синій колір посилань.
+.social-links .social-icons a { color: $on-dark; }
+
+// Ціна в підсумку замовлення не має стискатись і вилазити за картку.
+.order_section .cart-item {
+  > .flex-grow-1 { min-width: 0; }
+  > .fw-medium { flex-shrink: 0; white-space: nowrap; }
+}
+
+@media (max-width: $bp-lg) {
+  // ── Шапка ─────────────────────────────────────────────
+  .navbar {
+    .nav-icon { width: $tap; height: $tap; }
+    .cart-badge { top: 8px; right: 8px; }
+
+    .navbar-toggler {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: $tap;
+      min-height: $tap;
+      padding: 0 .5rem;
+    }
+
+    // Розгорнуте меню на низькому екрані має гортатися саме.
+    .navbar-collapse {
+      max-height: calc(100dvh - 60px);
+      overflow-y: auto;
+
+      .nav-menu-action,
+      .navbar-nav .nav-item .wrapper { min-height: $tap; }
+    }
+  }
+
+  .search-overlay-close {
+    top: -52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $tap;
+    height: $tap;
+    opacity: 1;
+  }
+
+  .search-box .btn,
+  .search-box .form-control { border-radius: $radius-md; }
+
+  // ── Герой ─────────────────────────────────────────────
+  // Стрілки лежали поверх тексту, а смужки слайдів заходили на картку
+  // товару: вона піднята на 3rem, і смужки тепер стоять над нею.
+  .hero-carousel {
+    .carousel-control-prev,
+    .carousel-control-next { display: none; }
+
+    .hero { padding-bottom: 7rem; }
+
+    .carousel-indicators {
+      bottom: 3rem;
+      margin-bottom: 0;
+
+      button {
+        box-sizing: content-box;
+        height: 4px;
+        padding: 20px 4px;
+        border: 0;
+        background-clip: content-box;
+      }
+    }
+  }
+
+  // Плитка категорій — це .row (від'ємні поля) без .col (їхньої компенсації),
+  // тому картки прилипали до країв екрана.
+  .row.cards { margin-right: 0; margin-left: 0; }
+
+  // ── Про нас ───────────────────────────────────────────
+  // Фіксовані 700px обрізали вміст: заголовок і цифри лежали поза фоном.
+  .about-hero {
+    height: auto;
+    margin: 1rem .75rem;
+    padding: 2rem .5rem;
+  }
+
+  .section-nagoroda,
+  .history_section,
+  .watcheus_section { margin: 3rem .75rem; }
+
+  .section-nagoroda .container { padding: 2rem 1rem !important; }
+  .history_section .container,
+  .watcheus_section .container { padding-right: 0; padding-left: 0; }
+
+  // Стос тримає місце під усі вкладки. У стовпчик це дає порожнечу: у вкладки
+  // без фото лишалось 360px пустки між меню і текстом.
+  .doslidgenja_section {
+    .research-stack > :not(.is-active) { display: none; }
+    .research-stack:not(:has(> .is-active)) { display: none; }
+  }
+
+  // Нижній ряд має фото після тексту: у стовпчику вони чергувались, і було
+  // незрозуміло, до якого року яке фото. Фото завжди над своїм роком.
+  .history_section .timeline-item {
+    display: flex;
+    flex-direction: column;
+
+    img { order: -1; width: 100%; max-height: 240px; object-fit: cover; }
+  }
+
+  .doslidgenja_section .research-img { width: 100%; }
+
+  .watcheus_section {
+    .watcheus_tile { width: 100%; }
+    img { width: 100%; height: auto; aspect-ratio: 1; }
+  }
+
+  // ── Товар ─────────────────────────────────────────────
+  // Значки стояли посеред фото: відступ був розрахований на десктоп.
+  .share_wrapper {
+    top: 8px;
+    z-index: 11;
+
+    .like { right: 8px; width: $tap; height: $tap; }
+    .share { right: 56px; width: $tap; height: $tap; }
+  }
+
+  .product_name_page {
+    .right_content {
+      padding-top: 1.25rem;
+
+      .add_incart { justify-content: center; }
+      .faq-container { padding-right: 0; padding-left: 0; margin-bottom: 0; }
+    }
+
+    .often_bought > .container { padding-right: 0; padding-left: 0; }
+  }
+
+  // ── Контрактне виробництво ────────────────────────────
+  .own_brands .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .kontractne_vyrobnyctvo_page {
+    .posluga_wrapper { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .posluga_card { gap: 1rem; font-size: $text-xl; }
+    .svg_posluga { flex-shrink: 0; }
+    .hero-section .benefit-item { margin-bottom: .75rem; }
+    .hero-section .benefit-item::before { flex-shrink: 0; margin-top: 4px; }
+    .about-section .lab-image img { width: 100%; }
+  }
+
+  // ── Майстрам ──────────────────────────────────────────
+  .masters-hero .col-lg-5 { margin-top: 2rem; }
+  .masters-hero .stat-card { height: 100%; }
+}
+
+@media (max-width: $bp-md) {
+  // ── Спільне ───────────────────────────────────────────
+  // Проміжок g-5 (48px) ширший за поля контейнера: ряд вилазив на 12px за
+  // обидва краї екрана. Вертикальний відступ лишається.
+  .row.g-5 { --bs-gutter-x: 1.5rem; }
+
+  .view-all { flex-shrink: 0; white-space: nowrap; }
+
+  .footer-social {
+    gap: 0 !important;
+    margin-left: -11px;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: $tap;
+      height: $tap;
+    }
+  }
+
+  .btn-close { box-sizing: border-box; width: $tap; height: $tap; padding: 14px; margin: 0; }
+  .modal-header .btn-close { margin: -.5rem -.5rem -.5rem auto; }
+
+  .subscribe-modal__close {
+    top: 4px;
+    right: 4px;
+    align-items: center;
+    justify-content: center;
+    width: $tap;
+    height: $tap;
+  }
+
+  // Серце: той самий вигляд, але повна зона дотику.
+  .product-card .like,
+  .promotions .product-card .like,
+  .all_categories .product-card .like {
+    top: 4px;
+    right: 4px;
+    z-index: 2;
+    width: $tap;
+    height: $tap;
+  }
+
+  .product-card .buy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: $tap;
+    min-height: $tap;
+  }
+
+  .modal .input-group > .btn,
+  .modal .input-group > .form-control,
+  .order_section .form-control,
+  .order_section .promocode_block .btn,
+  .journal-search .form-control,
+  .journal-search .btn { min-height: $tap; }
+
+  // Хлібні крихти: роздільник стояв вище за текст посилань.
+  .breadcrumb-item { display: flex; align-items: center; min-height: 40px; }
+
+  .tabs .tab { padding: .75rem 1.1rem; }
+
+  // ── Каталог ───────────────────────────────────────────
+  .filter-option,
+  .filter-option--sm { min-height: $tap; font-size: $text-sm; }
+
+  .all_categories {
+    .catalog-chip { min-height: 40px; }
+    .catalog-chips .btn-link { min-height: 40px; padding: 0 .5rem !important; }
+    .filters { min-height: 40px; padding-bottom: 0; }
+  }
+
+  .subcategories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-left: 0 !important;
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      margin: 0 !important;
+      padding: 6px 12px;
+      font-size: $text-xs;
+      line-height: 1.2;
+      text-align: left;
+      white-space: normal;
+    }
+  }
+
+  // ── Кошик і замовлення ────────────────────────────────
+  .cart-section .count_rates .btn,
+  .cart-section .btn-link.text-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: $tap;
+    min-height: $tap;
+  }
+  .cart-section .count_rates { gap: 0 !important; }
+
+  .order_section {
+    .checkout-qty { flex-wrap: wrap; }
+    .checkout-qty button { min-width: 40px; height: 40px; }
+    .form-control::placeholder { color: $neutral-500; }
+    .card-body.p-4 { padding-right: 1rem !important; padding-left: 1rem !important; }
+    .cart-item { gap: .6rem !important; }
+    .form-check.p-3 { padding: .25rem 0 .25rem 1.75rem !important; }
+    .form-check .form-check-label { display: flex; align-items: center; min-height: $tap; font-size: $text-base; }
+    .form-check .form-check-input { margin-top: 14px; }
+    .np-dropdown li { padding: .75rem .9rem; font-size: $text-sm; }
+  }
+
+  // ── Блог ──────────────────────────────────────────────
+  // Текст картки лежав впритул до краю білої підкладки.
+  .catalog_journal {
+    .card-body { padding: 1rem; }
+    .sidebar .nav-link { min-height: $tap; }
+    .filter-chip { min-height: 40px; }
+  }
+  .catalog_journal .card img,
+  .publications_box .card img,
+  .publications_box.similar .card-img-top { height: 220px; }
+  .article-image-wrap,
+  .medical-journal .article-image { height: 240px; }
+
+  // Таблиці зі статей ширші за екран, а сторінка горизонтально не гортається:
+  // праві колонки були недосяжні. Тепер гортається сама таблиця.
+  .article_content table,
+  .product-description table {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    margin-bottom: 1rem;
+    overflow-x: auto;
+    font-size: $text-sm;
+    -webkit-overflow-scrolling: touch;
+
+    td,
+    th {
+      min-width: 90px;
+      padding: .5rem .6rem;
+      border: 1px solid $border-strong;
+      vertical-align: top;
+    }
+  }
+  .article_content,
+  .product-description {
+    overflow-wrap: break-word;
+
+    img,
+    video,
+    iframe { max-width: 100%; }
+    img { height: auto; }
+  }
+
+  .product-description {
+    h2,
+    h3,
+    h4 { font-size: $text-lg; font-weight: 600; line-height: 1.35; }
+  }
+
+  .article_section .btn.rounded-pill { min-height: $tap; }
+  .master_category_breadcrums a {
+    display: inline-flex;
+    align-items: center;
+    min-height: $tap;
+  }
+
+  // ── Контакти ──────────────────────────────────────────
+  .contact-section a[href^='tel:'],
+  .contact-section a[href^='mailto:'],
+  .our_contacts_section .phone {
+    display: inline-flex;
+    align-items: center;
+    min-height: $tap;
+  }
+
+  // ── Опт і майстрам ────────────────────────────────────
+  .suite_for_section .card { justify-content: flex-start; gap: 1.25rem; text-align: left !important; }
+  .suite_for_section .card svg { flex-shrink: 0; width: 56px; height: 56px; }
+  .drop_shipping_section {
+    padding: 0 .75rem;
+
+    .container { height: auto; padding: 2.5rem 1.5rem; }
+  }
+  .kontractne_vyrobnyctvo_page .develop_cons_section {
+    padding: 3.5rem 0;
+
+    .left-content h2 { font-size: 2rem; }
+    .consultation-form { padding-right: 0; padding-left: 0; }
+  }
+
+  // ── Контрактне виробництво ────────────────────────────
+  // minmax(0, …): інакше довге слово розпирає колонку за край екрана.
+  .consultation-grid { grid-template-columns: minmax(0, 1fr); }
+  .consultation-form { padding: 2rem 1.25rem; }
+  .consultation-form h2 { font-size: 1.9rem; }
+  .consultation-grid .faq-container { padding-right: 0; padding-left: 0; }
+
+  .blue_tags_wrapper {
+    flex-wrap: wrap;
+    gap: .5rem;
+
+    .blue_tag { padding: .6rem 1.1rem; white-space: nowrap; }
+  }
+
+  .kontractne_vyrobnyctvo_page {
+    .tag_brand { gap: 4px; color: $text-subtle; }
+    .nav[role='tablist'] .nav-link { width: 100%; text-align: left; }
+    .tabs_own_brand .container-fluid { padding-right: 0; padding-left: 0; }
+
+    .tester-section .container { max-width: calc(100% - 1.5rem); }
+    .tester-section .test_container { padding: 2rem .25rem 1rem; }
+    .tester-section .timer-box { padding: 10px 2px; }
+    .tester-section .timer-box small { font-size: 11px; letter-spacing: -.02em; }
+
+    .calculator_section .packaging-card { padding: 6px 2px; }
+    .calculator_section .packaging-card img { height: 110px; }
+    .calculator_section .packaging-card p { font-size: $text-xs; overflow-wrap: anywhere; }
+
+    // Смужка лишається 8px, палець отримує 44: висота в самого input,
+    // фон малює доріжка. Від'ємні поля зберігають відступи макета.
+    .calculator_section input[type='range'] {
+      height: $tap;
+      margin: -18px 0;
+      background: transparent;
+    }
+    .calculator_section input[type='range']::-moz-range-track {
+      height: 8px;
+      border-radius: $radius-md;
+      background: $border-strong;
+    }
+
+    .hero-section .beige-box { padding: 1.25rem; font-size: $text-xl; }
+    .hero-section .hero-image img,
+    .unique-section .main-image img { height: 260px; }
+    .process-section { padding: 3.5rem 0; }
+    .process-section .title { margin-bottom: 1rem; font-size: 1.9rem; }
+    .process-section .process-grid { gap: 12px; padding: 1rem 0; }
+    .process-section .bottom-text { margin-top: 1.5rem; }
+    .testimonials-section .testimonial-card { height: auto; min-height: 260px; }
+    .cases-section { margin-bottom: 3rem; }
+
+    // Стрілки закривали текст відгуку: ставимо їх у ряд із крапками.
+    .testimonials-section {
+      .carousel-control-prev,
+      .carousel-control-next { top: auto; bottom: 0; transform: none; }
+      .carousel-control-prev { left: 0; }
+      .carousel-control-next { right: 0; }
+      .carousel-indicators { align-items: center; min-height: $tap; }
+    }
+  }
+}
+
+@media (max-width: $bp-sm) {
+  // П'ята категорія була просто схована через display: none, і потрапити в
+  // неї з плиток було не можна. Непарну останню розтягуємо на весь ряд.
+  .cards .cat_card:last-child { display: block; }
+  .cards .cat_card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+  .about-hero .stat-card { padding-right: 6px; padding-left: 6px; }
+
+  .loyalty-text h1,
+  .loyalty-text h2 { font-size: 2.1rem; }
+  .section-header h2 { font-size: 1.8rem; }
+}
+
+// Найвужчі телефони (320px).
+@media (max-width: 359px) {
+  .section-header h2 { font-size: $text-2xl; }
+  .tabs .tab { padding: .7rem .8rem; font-size: $text-sm; }
+  .view-all { padding: 12px; font-size: $text-sm; }
+  .consultation-form h2 { font-size: 1.65rem; }
+  .title_nagoroda { font-size: 1.35rem; }
+  .category-card .cat_name { left: 8px; right: 8px; font-size: $text-sm; }
+
+  // Слова «Працівників» і «Сертифікованих» рвались посеред складу.
+  .about-hero .row.g-4,
+  .masters-hero .row.g-4 { --bs-gutter-x: .75rem; }
+  .about-hero .stat-card { padding: 16px 6px; }
+  .about-hero .stat-card p { font-size: $text-sm; }
+  .masters-hero .stat-card { gap: 4px; padding: 16px 8px; font-size: $text-sm; }
+  .masters-hero .stat-card svg { flex-shrink: 0; }
+
+  .kontractne_vyrobnyctvo_page .calculator_section .packaging-card p {
+    font-size: 11px;
+    letter-spacing: -.03em;
+  }
+
+  // «+» кількості переносився на другий рядок.
+  .order_section .checkout-qty { gap: 4px; }
+  .order_section .cart-item .product-img { width: 44px; height: 44px; }
+}

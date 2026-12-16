@@ -163,6 +163,26 @@ function removeChip(chip: { patch?: Record<string, any>, path?: string }) {
   })
 }
 
+// Мобільна панель фільтрів ховається ДО переходу. Зміна категорії перестворює
+// сторінку, і якщо панель зникне з DOM раніше, ніж Bootstrap її закриє,
+// затемнення й заборона прокрутки лишаються на екрані назавжди.
+function closeFilterPanel(): Promise<void> | void {
+  const panel = document.getElementById('filterOffcanvas')
+  if (!panel?.matches('.show, .showing')) return
+  const offcanvas = (window as any).bootstrap?.Offcanvas.getInstance(panel)
+  if (!offcanvas) return
+
+  return new Promise((resolve) => {
+    panel.addEventListener('hidden.bs.offcanvas', () => resolve(), { once: true })
+    setTimeout(resolve, 600) // перехід не має залежати від анімації
+    offcanvas.hide()
+  })
+}
+
+if (import.meta.client) {
+  const stopGuard = router.beforeEach(async () => { await closeFilterPanel() })
+  onScopeDispose(stopGuard)
+}
 </script>
 
 <template>

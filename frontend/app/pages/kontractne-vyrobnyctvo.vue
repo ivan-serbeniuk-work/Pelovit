@@ -672,16 +672,16 @@ const { data: brandProducts, pending: brandProductsPending } = await useAsyncDat
 
           <div class="col-lg-3 col-xl-2 sidebar">
             <div class="nav flex-column px-2" role="tablist">
-              <a
+              <button
                 v-for="category in categories"
                 :key="category.id"
-                href="#"
+                type="button"
                 class="nav-link"
                 role="tab"
                 :aria-selected="activeCategory === category.slug"
                 :class="{ active: activeCategory === category.slug }"
-                @click.prevent="activeCategory = category.slug"
-              >{{ category.name }}</a>
+                @click="activeCategory = category.slug"
+              >{{ category.name }}</button>
             </div>
           </div>
 

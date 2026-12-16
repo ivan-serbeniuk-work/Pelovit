@@ -203,7 +203,7 @@ function procedureLink(slug: string) {
         </template>
 
         <p v-else class="text-muted py-5">
-          Протоколи для категорії «{{ category.title }}» готуються. Оберіть іншу категорію ліворуч
+          Протоколи для категорії «{{ category.title }}» готуються. Оберіть іншу категорію
           або залиште заявку на сторінці <NuxtLink to="/masters">Майстрам</NuxtLink>.
         </p>
       </div>

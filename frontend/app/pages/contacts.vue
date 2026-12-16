@@ -116,7 +116,7 @@ useJsonLd(() => ({
             >
             <h6 class="fw-semibold mb-1">{{ member.name }}</h6>
             <p class="text-muted small mb-1">{{ member.position }}</p>
-            <a v-if="member.phone" :href="`tel:${member.phone}`" class="small text-decoration-none" style="color:inherit;">{{ member.phone }}</a>
+            <a v-if="member.phone" :href="telHref(member.phone)" class="small text-decoration-none" style="color:inherit;">{{ member.phone }}</a>
           </div>
         </div>
       </div>

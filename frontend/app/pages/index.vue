@@ -110,7 +110,7 @@ function postImg(post: any) {
   <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-4">
       <h2 class="fw-bold">Акції</h2>
-      <NuxtLink to="/catalog" class="view-all">Переглянути більше</NuxtLink>
+      <NuxtLink to="/promotions" class="view-all">Переглянути більше</NuxtLink>
     </div>
     <div class="row g-4">
       <div v-for="product in promotions" :key="product.id" class="col-md-3 col-6">
@@ -282,7 +282,7 @@ function postImg(post: any) {
   <div class="container">
     <div class="loyalty-content">
       <div class="loyalty-text">
-        <h2>Знижка на першу<br>покупку — одразу</h2>
+        <h2>Знижка на першу <br>покупку — одразу</h2>
         <p>Підпишіться на новини та отримайте персональний промокод,<br>
           а далі — спеціальні пропозиції першими.</p>
 
@@ -348,7 +348,7 @@ function postImg(post: any) {
   <div class="container">
     <div class="section-header">
       <h2>Блог</h2>
-      <NuxtLink to="/catalog-journal" class="view-all">Переглянути більше</NuxtLink>
+      <NuxtLink to="/journal" class="view-all">Переглянути більше</NuxtLink>
     </div>
     <div v-if="latestPosts.length > 0" class="articles-grid">
       <div v-for="post in latestPosts" :key="post.id" class="article-card">

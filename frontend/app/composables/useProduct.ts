@@ -6,10 +6,10 @@ export const useProduct = () => {
   const wishlist = useWishlistStore()
   const { add: addToast } = useToast()
   const addedToCart = ref<Record<number, boolean>>({})
-  const config = useRuntimeConfig()
+  const { assetUrl } = useAsset()
 
   function imgSrc(image: string | null) {
-    return image ? `${config.public.assetBase}/${image}` : '/images/image.png'
+    return assetUrl(image)
   }
 
   function addToCart(

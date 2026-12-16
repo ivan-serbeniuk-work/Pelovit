@@ -85,6 +85,17 @@ export function sanitizeHtml(html?: string | null): string {
   return out
 }
 
+/**
+ * В описах зі старого сайту назви активів стоять як <h1>: на телефоні вони
+ * більші за назву товару, а пошуковик бачить на сторінці шість заголовків
+ * першого рівня. Порожні заголовки прибираємо зовсім.
+ */
+export function demoteH1(html: string): string {
+  return html
+    .replace(/<h1\b[^>]*>(?:\s|&nbsp;|<br\s*\/?>)*<\/h1>/gi, '')
+    .replace(/<(\/?)h1\b/gi, '<$1h3')
+}
+
 /** Перетворює HTML на звичайний текст — для meta-описів і schema.org. */
 export function htmlToText(html?: string | null, limit = 300): string {
   if (!html) return ''

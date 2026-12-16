@@ -60,7 +60,7 @@
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#1A1A1A" stroke-width="1.5"/><path d="M16.5 16.5 21 21" stroke="#1A1A1A" stroke-width="1.5" stroke-linecap="round"/></svg>
             </button>
 
-            <a v-if="phone" :href="`tel:${phone.replace(/\D/g, '')}`" class="nav-icon text-dark" :title="phone">
+            <a v-if="phone" :href="telHref(phone)" class="nav-icon text-dark" :title="phone">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.22 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" stroke="#1A1A1A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
 
@@ -82,7 +82,7 @@
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#1A1A1A" stroke-width="1.5"/><path d="M16.5 16.5 21 21" stroke="#1A1A1A" stroke-width="1.5" stroke-linecap="round"/></svg>
               Пошук
             </button>
-            <a v-if="phone" :href="`tel:${phone.replace(/\D/g, '')}`" class="nav-menu-action text-decoration-none d-flex align-items-center gap-2">
+            <a v-if="phone" :href="telHref(phone)" class="nav-menu-action text-decoration-none d-flex align-items-center gap-2">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.22 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" stroke="#1A1A1A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               {{ phone }}
             </a>
@@ -128,7 +128,7 @@
               @hover="activeIndex = $event"
             />
             <button class="search-overlay-close" @click="closeSearch" aria-label="Закрити">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/></svg>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             </button>
           </div>
         </div>
@@ -231,12 +231,12 @@
                 <a :href="`mailto:${settings.email}`" class="text-dark text-decoration-none">✉ {{ settings.email }}</a>
               </li>
               <li v-for="key in ['phone', 'phone_2', 'phone_3']" :key="key" class="mb-2">
-                <a v-if="settings?.[key]" :href="`tel:${settings[key].replace(/\D/g, '')}`" class="text-dark text-decoration-none">
+                <a v-if="settings?.[key]" :href="telHref(settings[key])" class="text-dark text-decoration-none">
                   ☎ {{ settings[key] }}
                 </a>
               </li>
             </ul>
-            <div class="d-flex gap-3 mt-3">
+            <div class="d-flex gap-3 mt-3 footer-social">
               <a v-if="settings?.instagram_url" :href="settings.instagram_url" target="_blank" rel="noopener" class="text-dark fs-4" aria-label="Instagram">
                 <AppIcon name="instagram" />
               </a>
@@ -332,6 +332,19 @@ useJsonLd(() => ({
 }))
 
 const router = useRouter()
+const route = useRoute()
+
+// Меню відкриває Bootstrap, а перехід робить vue-router без перезавантаження:
+// без цього панель лишалась розгорнутою й закривала нову сторінку.
+function closeMenu() {
+  const menu = document.getElementById('navbarNav')
+  if (menu?.classList.contains('show')) {
+    (window as any).bootstrap?.Collapse.getOrCreateInstance(menu, { toggle: false }).hide()
+  }
+}
+
+watch(() => route.fullPath, closeMenu)
+
 const searchOpen = ref(false)
 const searchQuery = ref('')
 const searchInput = ref<HTMLInputElement | null>(null)
@@ -375,6 +388,7 @@ function moveActive(step: number) {
 }
 
 function openSearch() {
+  closeMenu()
   searchOpen.value = true
   nextTick(() => searchInput.value?.focus())
 }
