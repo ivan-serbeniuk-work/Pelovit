@@ -50,6 +50,7 @@ class Product extends Model
 
     protected $fillable = [
         'category_id', 'name', 'slug', 'description', 'instruction',
+        'characteristics', 'usage', 'composition',
         'meta_title', 'meta_description', 'meta_keywords',
         'og_title', 'og_description', 'no_index',
         'price', 'old_price', 'image', 'images', 'video_url', 'videos',

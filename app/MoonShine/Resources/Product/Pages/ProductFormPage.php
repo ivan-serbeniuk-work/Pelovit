@@ -93,6 +93,11 @@ class ProductFormPage extends FormPage
                         TinyMce::make('Опис', 'description'),
                         TinyMce::make('Інструкція', 'instruction')
                             ->hint('Повний текст: склад, активи, спосіб застосування. Показується окремим блоком на сторінці товару'),
+                        // Простий текст, не HTML: вітрина сама розбиває на рядки.
+                        Textarea::make('Характеристики', 'characteristics')
+                            ->hint('Кожна характеристика з нового рядка у вигляді «Назва: значення», напр. «Об\'єм: 60 мл».'),
+                        Textarea::make('Спосіб застосування', 'usage'),
+                        Textarea::make('Склад', 'composition'),
                     ])->columnSpan(8),
                     Column::make([
                         Number::make('Ціна (₴)', 'price')->required()->step(0.01),

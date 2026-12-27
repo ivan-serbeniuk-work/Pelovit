@@ -33,6 +33,23 @@ const descriptionHtml = computed(() => demoteH1(sanitizeHtml(product.value?.desc
 const instructionHtml = computed(() => demoteH1(sanitizeHtml(product.value?.instruction)))
 const instructionOpen = ref(false)
 
+// Характеристики приходять простим текстом: рядок «Назва: значення».
+// Рядок без двокрапки показуємо цілим, без назви.
+const characteristicRows = computed(() =>
+  String(product.value?.characteristics || '')
+    .split('\n')
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const i = line.indexOf(':')
+      return i > 0 && i < 40
+        ? { label: line.slice(0, i).trim(), value: line.slice(i + 1).trim() }
+        : { label: '', value: line }
+    })
+)
+const usageOpen = ref(false)
+const compositionOpen = ref(false)
+
 const seoDesc = computed(() =>
   product.value?.meta_description || htmlToText(product.value?.description) || `${product.value?.name} — косметика PELOVIT. Замовляйте з доставкою по Україні.`
 )
@@ -438,11 +455,50 @@ const HEART_FILLED = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none
             <VideoPlayer :video-url="product.video_url" :title="product.name" class="product-video" />
           </template>
 
+          <template v-if="characteristicRows.length">
+            <h5 class="mt-5 mb-3">Характеристики</h5>
+            <dl class="product-specs">
+              <div v-for="(row, i) in characteristicRows" :key="i" class="product-specs__row">
+                <dt v-if="row.label">{{ row.label }}</dt>
+                <dd :class="{ 'product-specs__full': !row.label }">{{ row.value }}</dd>
+              </div>
+            </dl>
+          </template>
+
+          <template v-if="product.usage">
+            <button
+              type="button"
+              class="instruction-toggle"
+              :aria-expanded="usageOpen"
+              aria-controls="product-usage"
+              @click="usageOpen = !usageOpen"
+            >
+              <span>Спосіб застосування</span>
+              <span class="instruction-toggle__icon" :class="{ 'is-open': usageOpen }">⌄</span>
+            </button>
+            <div v-show="usageOpen" id="product-usage" class="product-description product-instruction product-plain-text">{{ product.usage }}</div>
+          </template>
+
+          <template v-if="product.composition">
+            <button
+              type="button"
+              class="instruction-toggle instruction-toggle--stacked"
+              :aria-expanded="compositionOpen"
+              aria-controls="product-composition"
+              @click="compositionOpen = !compositionOpen"
+            >
+              <span>Склад</span>
+              <span class="instruction-toggle__icon" :class="{ 'is-open': compositionOpen }">⌄</span>
+            </button>
+            <div v-show="compositionOpen" id="product-composition" class="product-description product-instruction product-plain-text">{{ product.composition }}</div>
+          </template>
+
           <!-- Повний текст інструкції: склад, активи, спосіб застосування. -->
           <template v-if="instructionHtml">
             <button
               type="button"
               class="instruction-toggle"
+              :class="{ 'instruction-toggle--stacked': product.usage || product.composition }"
               :aria-expanded="instructionOpen"
               aria-controls="product-instruction"
               @click="instructionOpen = !instructionOpen"

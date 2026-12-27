@@ -497,6 +497,49 @@
     padding-top: 1.25rem;
   }
 
+  // Кілька згорнутих блоків підряд (застосування, склад, інструкція):
+  // без відступу й подвійної лінії між ними.
+  .instruction-toggle--stacked{
+    margin-top: 0;
+    border-top: 0;
+  }
+  .instruction-toggle + .product-instruction{
+    padding-bottom: 1.25rem;
+  }
+
+  // Простий текст із таблиці маркетолога: переноси рядків зберігаємо.
+  .product-plain-text{
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .product-specs{
+    margin: 0;
+  }
+  .product-specs__row{
+    display: grid;
+    grid-template-columns: minmax(7rem, 11rem) 1fr;
+    gap: .25rem 1rem;
+    padding: .6rem 0;
+    border-bottom: 1px solid $surface-tint;
+
+    dt{
+      color: $brown-700;
+      font-weight: 600;
+    }
+    dd{
+      margin: 0;
+      color: rgba(103, 94, 84, 1);
+    }
+
+    @media (max-width: 575.98px){
+      grid-template-columns: 1fr;
+    }
+  }
+  .product-specs__full{
+    grid-column: 1 / -1;
+  }
+
   // Описи товарів приходять з БД як HTML (перенесені зі старого сайту).
   .product-description {
     color: rgba(103, 94, 84, 1);
