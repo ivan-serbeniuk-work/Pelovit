@@ -23,11 +23,23 @@ class OrderNotifier
             if ($order->email) {
                 Mail::to($order->email)->send(new OrderConfirmation($order));
             }
-            if ($adminEmail = config('mail.admin_email')) {
-                Mail::to($adminEmail)->send(new OrderNotification($order));
-            }
         } catch (\Throwable $e) {
             Log::error('Mail send failed: '.$e->getMessage());
+        }
+
+        // Кожному адресату окремий лист і окремий try: збій на одній адресі
+        // не повинен залишити без сповіщення решту.
+        $recipients = array_unique(array_filter([
+            config('mail.admin_email'),
+            ...config('mail.order_copy_emails', []),
+        ]));
+
+        foreach ($recipients as $recipient) {
+            try {
+                Mail::to($recipient)->send(new OrderNotification($order));
+            } catch (\Throwable $e) {
+                Log::error("Order notification to {$recipient} failed: ".$e->getMessage());
+            }
         }
     }
 }

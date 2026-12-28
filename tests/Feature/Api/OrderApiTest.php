@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api;
 
 use App\Mail\OrderConfirmation;
+use App\Mail\OrderNotification;
 use App\Models\Order;
 use App\Models\PromoCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -90,6 +91,48 @@ class OrderApiTest extends TestCase
         $this->postJson('/api/orders', $this->validPayload(['email' => 'buyer@example.com']));
 
         Mail::assertSent(OrderConfirmation::class, fn ($m) => $m->hasTo('buyer@example.com'));
+    }
+
+    public function test_order_notification_is_duplicated_to_copy_addresses(): void
+    {
+        Mail::fake();
+        config([
+            'mail.admin_email' => 'admin@example.com',
+            'mail.order_copy_emails' => ['sales@example.com', 'admin@example.com'],
+        ]);
+
+        $this->postJson('/api/orders', $this->validPayload())->assertCreated();
+
+        Mail::assertSent(OrderNotification::class, fn ($m) => $m->hasTo('admin@example.com'));
+        Mail::assertSent(OrderNotification::class, fn ($m) => $m->hasTo('sales@example.com'));
+        // Адреса, що збіглася з адміністраторською, другого листа не отримує.
+        Mail::assertSent(OrderNotification::class, 2);
+    }
+
+    public function test_failed_admin_mail_does_not_block_copy_addresses(): void
+    {
+        config([
+            'mail.admin_email' => 'admin@example.com',
+            'mail.order_copy_emails' => ['sales@example.com'],
+        ]);
+
+        $sent = [];
+        Mail::shouldReceive('to')->andReturnUsing(function ($to) use (&$sent) {
+            if ($to === 'admin@example.com') {
+                throw new \RuntimeException('smtp down');
+            }
+
+            $sent[] = $to;
+
+            return new class
+            {
+                public function send($mailable): void {}
+            };
+        });
+
+        $this->postJson('/api/orders', $this->validPayload())->assertCreated();
+
+        $this->assertContains('sales@example.com', $sent);
     }
 
     /**

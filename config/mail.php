@@ -117,4 +117,11 @@ return [
 
     'admin_email' => env('ADMIN_EMAIL'),
 
+    // Додаткові адреси, на які дублюється лист про нове замовлення (через кому).
+    // Окремо від ADMIN_EMAIL: туди ще йдуть заявки та сповіщення моніторингу.
+    'order_copy_emails' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('ORDER_COPY_EMAILS', '')),
+    ))),
+
 ];
