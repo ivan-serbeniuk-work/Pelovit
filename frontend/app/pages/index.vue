@@ -56,6 +56,55 @@ useHead({
   link: [{ rel: 'preload', as: 'image', href: heroImage, fetchpriority: 'high' }],
 })
 
+// Bootstrap сам запускає карусель лише для розмітки, що вже була на сторінці
+// в момент завантаження. У застосунку (і після переходу між сторінками на
+// сайті) герой з'являється пізніше, тож без цього слайди не гортались ні
+// самі, ні пальцем.
+let heroCarousel: any = null
+
+// Висота слайда залежить від довжини тексту, тож на вузьких екранах слайди
+// виходили різними й сторінка під каруселлю стрибала при кожній зміні.
+// Вирівнюємо всі слайди за найвищим.
+function equalizeHero() {
+  const slides = [...document.querySelectorAll<HTMLElement>('#heroCarousel .carousel-item')]
+  const heroes = slides.map(slide => slide.querySelector<HTMLElement>('.hero')).filter(Boolean) as HTMLElement[]
+
+  heroes.forEach((hero) => { hero.style.minHeight = '' })
+
+  let tallest = 0
+
+  slides.forEach((slide) => {
+    // Неактивні слайди приховані (display: none) — на мить показуємо, щоб виміряти.
+    const previous = slide.style.display
+    slide.style.display = 'block'
+    tallest = Math.max(tallest, slide.querySelector<HTMLElement>('.hero')?.offsetHeight ?? 0)
+    slide.style.display = previous
+  })
+
+  if (tallest) heroes.forEach((hero) => { hero.style.minHeight = `${tallest}px` })
+}
+
+onMounted(() => {
+  equalizeHero()
+  // Після завантаження шрифту рядки переносяться інакше — міряємо ще раз.
+  document.fonts?.ready.then(equalizeHero)
+  window.addEventListener('resize', equalizeHero)
+
+  const el = document.getElementById('heroCarousel')
+  const Carousel = (window as any).bootstrap?.Carousel
+
+  if (!el || !Carousel || banners.value.length < 2) return
+
+  heroCarousel = Carousel.getOrCreateInstance(el, { interval: 5000, ride: 'carousel', touch: true })
+  heroCarousel.cycle()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', equalizeHero)
+  heroCarousel?.dispose()
+  heroCarousel = null
+})
+
 function postImg(post: any) {
   return post.image ? assetUrl(post.image) : '/journal-placeholder.svg'
 }

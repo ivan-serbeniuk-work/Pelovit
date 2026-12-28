@@ -5,6 +5,7 @@ import 'swiper/css'
 import 'swiper/css/thumbs'
 import PhotoSwipeLightbox from 'photoswipe/lightbox'
 import 'photoswipe/style.css'
+import { useCartStore } from '~/stores/cart'
 
 const config = useRuntimeConfig()
 const { assetUrl } = useAsset()
@@ -277,6 +278,10 @@ function handleToggleWishlist() {
 }
 
 const inWishlist = computed(() => product.value ? wishlist.has(product.value.id) : false)
+
+// Панель покупки застосунку: після додавання кнопка веде в кошик.
+const cartStore = useCartStore()
+const inCart = computed(() => Boolean(product.value) && cartStore.items.some(i => i.id === product.value.id))
 
 function copyProductUrl() {
   navigator.clipboard.writeText(canonicalUrl.value)
@@ -554,6 +559,17 @@ const HEART_FILLED = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none
       </section>
     </div>
   </section>
+</div>
+
+<div v-if="isApp && product" class="app-buybar">
+  <div class="app-buybar__price">
+    <strong>{{ Math.round(product.price) }}₴</strong>
+    <s v-if="product.old_price">{{ Math.round(product.old_price) }}₴</s>
+  </div>
+  <NuxtLink v-if="inCart" to="/cart" class="app-buybar__btn app-buybar__btn--done">
+    <AppIcon name="check" size="18" /> У кошику — перейти
+  </NuxtLink>
+  <button v-else type="button" class="app-buybar__btn" @click="handleAddToCart">Додати в кошик</button>
 </div>
 
 <div class="modal fade" id="shareModal" tabindex="-1" aria-hidden="true">

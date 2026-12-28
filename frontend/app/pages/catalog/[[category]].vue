@@ -2,6 +2,7 @@
 const config = useRuntimeConfig()
 const { assetUrl } = useAsset()
 const route = useRoute()
+const isApp = Boolean(useRuntimeConfig().public.isApp)
 const router = useRouter()
 
 // Категорія живе в шляху: /catalog/likuvalni. Той самий файл обслуговує
@@ -38,6 +39,10 @@ function findPath(slug: string, nodes: any[] = categories.value): any[] {
 const activePath = computed<any[]>(() => (filters.value.category ? findPath(filters.value.category) : []))
 const activeCategory = computed<any | null>(() => activePath.value.at(-1) ?? null)
 const activeRootSlug = computed(() => activePath.value[0]?.slug)
+
+// У застосунку підкатегорії активного розділу йдуть окремою стрічкою
+// під категоріями, а не списком усередині плитки.
+const activeRoot = computed(() => categories.value.find((c: any) => c.slug === activeRootSlug.value))
 
 // Невідомий слаг бекенд просто ігнорує й віддає весь каталог із кодом 200 —
 // тобто /catalog/<що завгодно> ставало ще однією копією каталогу, яку
@@ -186,7 +191,7 @@ if (import.meta.client) {
 </script>
 
 <template>
-  <section class="category-section py-5 restrict--card-heigh">
+  <section class="category-section py-5 restrict--card-heigh" :class="{ 'is-searching': Boolean(route.query.q) }">
     <div class="container">
       <div class="row cards">
         <div v-for="cat in categories" :key="cat.id" class="cat_card">
@@ -209,6 +214,16 @@ if (import.meta.client) {
       </div>
     </div>
   </section>
+
+  <nav v-if="isApp && activeRoot?.children?.length" class="app-subcats" aria-label="Підкатегорії">
+    <NuxtLink
+      v-for="child in activeRoot.children"
+      :key="child.id"
+      :to="`/catalog/${child.slug}`"
+      class="app-subcats__chip"
+      :class="{ 'is-active': activePath[1]?.slug === child.slug }"
+    >{{ child.name }}</NuxtLink>
+  </nav>
 
   <!-- Offcanvas фільтри — лише для мобільних; на десктопі панель у сайдбарі -->
   <div class="offcanvas offcanvas-end d-lg-none" tabindex="-1" id="filterOffcanvas">

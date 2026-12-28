@@ -30,7 +30,8 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      htmlAttrs: { lang: 'uk' },
+      // Клас вмикає стилі застосунку (_app.scss); на сайті його немає.
+      htmlAttrs: isApp ? { lang: 'uk', class: 'is-app' } : { lang: 'uk' },
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
@@ -108,6 +109,9 @@ export default defineNuxtConfig({
       },
 
   nitro: isApp ? { preset: 'static' } : {},
+
+  // Плавна зміна екранів у застосунку (View Transitions API у WebView).
+  experimental: { viewTransition: isApp },
 
   vite: {
     css: {

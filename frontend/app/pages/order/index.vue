@@ -301,17 +301,17 @@ async function submitOrder() {
             <div class="row g-3">
               <div class="col-12">
                 <label class="form-label fw-medium">Ім'я та прізвище <span class="text-danger">*</span></label>
-                <input v-model="fullName" type="text" class="form-control" :class="{'is-invalid': nameError}" placeholder="Введіть ім'я та прізвище" required>
+                <input v-model="fullName" type="text" autocomplete="name" autocapitalize="words" class="form-control" :class="{'is-invalid': nameError}" placeholder="Введіть ім'я та прізвище" required>
                 <div v-if="nameError" class="invalid-feedback">{{ nameError }}</div>
               </div>
               <div class="col-md-6">
                 <label class="form-label fw-medium">Мобільний телефон <span class="text-danger">*</span></label>
-                <input v-model="form.phone" type="tel" class="form-control" :class="{'is-invalid': errors.phone}" placeholder="Введіть телефон" required>
+                <input v-model="form.phone" type="tel" inputmode="tel" autocomplete="tel" class="form-control" :class="{'is-invalid': errors.phone}" placeholder="Введіть телефон" required>
                 <div v-if="errors.phone" class="invalid-feedback">{{ errors.phone }}</div>
               </div>
               <div class="col-md-6">
                 <label class="form-label fw-medium">Електронна пошта <span class="text-danger">*</span></label>
-                <input v-model="form.email" type="email" class="form-control" :class="{'is-invalid': errors.email}" placeholder="Введіть електронну пошту" required>
+                <input v-model="form.email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" class="form-control" :class="{'is-invalid': errors.email}" placeholder="Введіть електронну пошту" required>
                 <div v-if="errors.email" class="invalid-feedback">{{ errors.email }}</div>
                 <div class="form-text">Надішлемо підтвердження та посилання на статус замовлення.</div>
               </div>

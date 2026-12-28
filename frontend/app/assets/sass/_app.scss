@@ -1,0 +1,335 @@
+@use 'variables' as *;
+
+// ─────────────────────────────────────────────────────────────
+// Режим застосунку (Capacitor). Клас is-app ставить nuxt.config лише
+// у збірці BUILD_TARGET=app, тож на сайті жодне правило звідси не діє.
+// ─────────────────────────────────────────────────────────────
+
+$app-tabbar: 64px;   // висота нижньої панелі вкладок
+$app-buybar: 76px;   // висота панелі покупки на картці товару
+$app-gutter: 12px;  // як горизонтальний відступ .container у Bootstrap
+
+html.is-app {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+
+  // Тости піднімаються над нижньою панеллю.
+  --toast-bottom: calc(#{$app-tabbar} + 16px + env(safe-area-inset-bottom, 0px));
+
+  body { background: $surface-raised; }
+
+  // Хром застосунку не виділяється довгим дотиком, як текст на сайті.
+  button, a, .product-card, .category-card { user-select: none; -webkit-user-select: none; }
+
+  main {
+    min-height: calc(100vh - 52px);
+    padding-bottom: calc(#{$app-tabbar} + env(safe-area-inset-bottom, 0px));
+  }
+
+  .toast-container {
+    left: $app-gutter;
+    right: $app-gutter;
+    align-items: center;
+  }
+
+  // ── Відгук на дотик ──────────────────────────────────────
+  .product-card,
+  .category-card,
+  .article-card,
+  .btn,
+  .view-all {
+    transition: transform .15s ease, opacity .15s ease;
+    &:active { transform: scale(.97); }
+  }
+
+  // ── Заголовки секцій: компактно, «Всі →» замість великої кнопки ──
+  section.py-5 { padding-top: $spacing-lg !important; padding-bottom: $spacing-lg !important; }
+
+  section h2.fw-bold,
+  .section-header h2 { font-size: $text-2xl; margin-bottom: 0 !important; }
+
+  .section-header { align-items: center; margin-bottom: $spacing-md; }
+  section .d-flex.mb-4 { margin-bottom: $spacing-md !important; }
+
+  .view-all {
+    padding: 6px 0 6px 12px;
+    border: 0;
+    background: none;
+    color: $brown-300;
+    font-size: $text-sm;
+    font-weight: 600;
+    font-size: 0; // ховаємо «Переглянути більше», лишаємо коротке «Всі»
+    &::after { content: 'Всі →'; font-size: $text-sm; }
+  }
+
+  // ── Картка товару: кнопка кошика у фірмовому коричневому ──
+  .buy {
+    background-color: $brown-700;
+    svg path { stroke: $on-dark; }
+    span { color: $on-dark; }
+  }
+
+  // Головна дія оформлення — теж у коричневому, а не на блакитному з білим текстом.
+  .btn-checkout-primary {
+    background-color: $brown-700;
+    border-color: $brown-700;
+    min-height: 56px;
+    border-radius: $radius-lg;
+    font-weight: 600;
+  }
+
+  // Сторінкові заголовки h1 — у масштабі телефона.
+  main h1 { font-size: $text-3xl; }
+
+  // Акордеони: тепла підкладка замість синьої з Bootstrap.
+  .accordion {
+    --bs-accordion-active-bg: #{$surface-tint};
+    --bs-accordion-active-color: #{$text};
+    --bs-accordion-btn-focus-box-shadow: none;
+    --bs-accordion-border-color: #{$border};
+    --bs-accordion-border-radius: #{$radius-lg};
+    --bs-accordion-inner-border-radius: #{$radius-lg};
+  }
+
+  // Чорні кнопки Bootstrap — у фірмовому коричневому.
+  .btn-dark {
+    --bs-btn-bg: #{$brown-700};
+    --bs-btn-border-color: #{$brown-700};
+    --bs-btn-hover-bg: #{$brown-900};
+    --bs-btn-hover-border-color: #{$brown-900};
+    --bs-btn-active-bg: #{$brown-900};
+    --bs-btn-active-border-color: #{$brown-900};
+  }
+
+  // Крихти в застосунку не потрібні: назад веде стрілка в шапці.
+  .breadcrumb,
+  nav[aria-label='breadcrumb'] { display: none; }
+
+  // Кроки кошика — в тонах бренду замість блакитних.
+  .step-circle {
+    background-color: $surface-tint;
+    color: $brown-500;
+    &.active { background-color: $brown-700; color: $on-dark; }
+  }
+
+  // ── Каталог: категорії компактною стрічкою, товари — одразу на екрані ──
+  .restrict--card-heigh {
+    padding-top: $spacing-md !important;
+    padding-bottom: $spacing-sm !important;
+
+    // Під час пошуку категорії лише відсували б результати вниз.
+    &.is-searching { display: none; }
+
+    .row.cards {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 10px;
+      margin: 0 (-$app-gutter);
+      padding: 0 $app-gutter 4px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scroll-padding-left: $app-gutter;
+      scrollbar-width: none;
+      &::-webkit-scrollbar { display: none; }
+    }
+
+    .cat_card { flex: 0 0 auto; width: 136px; scroll-snap-align: start; }
+
+    .category-card {
+      img { width: 100%; height: 104px; object-fit: cover; }
+
+      .cat_name {
+        right: 10px;
+        bottom: 10px;
+        left: 10px;
+        margin: 0 !important;
+        font-size: $text-sm;
+        line-height: 1.2;
+      }
+
+      &.active { outline: 2px solid $brown-700; outline-offset: 2px; }
+    }
+
+    .cat_card:has(.category-card.active) { padding: 4px 0; margin: -4px 0; }
+
+    .subcategories { display: none; }
+  }
+
+  .app-subcats {
+    display: flex;
+    gap: $spacing-sm;
+    padding: $spacing-xs $app-gutter $spacing-md;
+    overflow-x: auto;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+
+    &__chip {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      border: 1px solid $brown-200;
+      border-radius: $radius-full;
+      background: $surface;
+      color: $brown-700;
+      font-size: $text-sm;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+
+      &.is-active { background: $brown-700; border-color: $brown-700; color: $on-dark; }
+    }
+  }
+
+  // ── Головна ─────────────────────────────────────────────
+  // Порядок екранів: спершу категорії й товари бренду, акції — після них.
+  main:has(> .hero-carousel) {
+    display: flex;
+    flex-direction: column;
+
+    > .hero-carousel { order: 0; }
+    > .category-section { order: 1; }
+    > .all_categories { order: 2; }
+    > section:has(.card_liman) { order: 3; }
+    > .benefits-section { order: 4; }
+    > .promotions { order: 5; }
+    > .reviews-section { order: 6; }
+    > .loyalty-section { order: 7; }
+    > .medical-journal { order: 8; }
+    > .contact-production-section { order: 9; }
+    > .consultation-section { order: 10; }
+  }
+
+  // Картка товару під героєм дублювала першу акцію.
+  .hero-product-mobile { display: none; }
+
+  // Стрічки діють лише на головній: на сторінках блогу чи опту ті самі
+  // сітки мають лишатися звичайними списками.
+  main:has(> .hero-carousel) {
+    // Горизонтальні стрічки замість високих стопок карток.
+    .benefits-grid,
+    .loyalty-benefits,
+    .reviews-grid,
+    .articles-grid,
+    .promotions .row {
+      display: flex !important;
+      flex-wrap: nowrap;
+      gap: $spacing-md * .75;
+      margin-right: -$app-gutter;
+      margin-left: -$app-gutter;
+      padding: 4px $app-gutter 12px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scroll-padding-left: $app-gutter;
+      scrollbar-width: none;
+      &::-webkit-scrollbar { display: none; }
+
+      > * { flex: 0 0 auto; scroll-snap-align: start; margin: 0; }
+    }
+
+    .promotions .row {
+      --bs-gutter-x: 0;
+      --bs-gutter-y: 0;
+      > * { width: 44vw; max-width: 200px; padding: 0; }
+    }
+
+    .benefits-grid > .benefit-card { width: 72vw; max-width: 300px; }
+    .loyalty-benefits > .benefit-card { width: 42vw; max-width: 180px; }
+    .reviews-grid > .review-card { width: 70vw; max-width: 300px; }
+    .articles-grid > .article-card { width: 76vw; max-width: 320px; }
+
+    // У колонці з вирівнюванням по центру стрічка розтягувалась на ширину
+    // вмісту й не гортáлась — тримаємо її в межах екрана.
+    .loyalty-benefits { flex: none; align-self: stretch; min-width: 0; }
+
+    .loyalty-benefits .benefit-card {
+      padding: $spacing-md;
+      h3 { font-size: $text-sm; }
+      svg { width: 48px; height: 48px; }
+    }
+  }
+
+  .medical-journal { padding-top: $spacing-lg; padding-bottom: $spacing-lg; }
+
+  // ── Картка товару (сторінка) ────────────────────────────
+  .product_name_page {
+    > section.container { padding-top: $spacing-md !important; }
+    // Крихти сховано, тож великий відступ між рядками лишав би дірку згори.
+    .row.g-5 { --bs-gutter-y: #{$spacing-md}; }
+    .gallery-nav-btn { display: none; }
+    // Кнопку покупки замінює прилипла панель унизу.
+    .counter_cart_wrapper { display: none; }
+    h1 { font-size: $text-2xl; }
+  }
+
+  // На картці товару замість вкладок — панель покупки.
+  main:has(.product_name_page) {
+    padding-bottom: calc(#{$app-buybar} + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-buybar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1040;
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    padding: 12px $app-gutter calc(12px + env(safe-area-inset-bottom, 0px));
+    background: $surface;
+    border-top: 1px solid $border;
+    box-shadow: 0 -6px 24px rgba($brown-700, .08);
+    view-transition-name: app-buybar;
+
+    &__price {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+      strong { font-size: $text-xl; font-weight: 700; color: $text; }
+      s { font-size: $text-xs; color: $text-subtle; }
+    }
+
+    &__btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: $spacing-sm;
+      min-height: 52px;
+      border: 0;
+      border-radius: $radius-lg;
+      background: $brown-700;
+      color: $on-dark;
+      font-size: $text-base;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform .15s ease, background-color .2s ease;
+      &:active { transform: scale(.97); }
+
+      &--done { background: $success; }
+    }
+  }
+
+  // Відкрита клавіатура: прилиплі знизу панелі не мають стрибати над нею.
+  &.kb-open {
+    .app-tabbar,
+    .app-buybar { display: none; }
+
+    main { padding-bottom: $spacing-md; }
+  }
+}
+
+// Плавна зміна екранів (View Transitions): короткий перехід із легким зсувом,
+// нижні панелі лишаються на місці.
+@keyframes app-screen-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes app-screen-out {
+  to { opacity: 0; }
+}
+
+html.is-app {
+  &::view-transition-old(root) { animation: app-screen-out .12s ease both; }
+  &::view-transition-new(root) { animation: app-screen-in .22s ease both; }
+}

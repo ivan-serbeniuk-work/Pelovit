@@ -1,6 +1,7 @@
 <template>
   <div>
-    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
+    <AppHeader v-if="isApp" @search="openSearch" />
+    <nav v-else class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
       <div class="container">
         <NuxtLink class="navbar-brand fw-bold" to="/">
           <span class="brand-wordmark">PELOVIT</span>
@@ -139,7 +140,8 @@
       <slot />
     </main>
 
-    <section class="loyalty-footer py-5">
+    <!-- У застосунку підвалу немає: розділи — у нижній панелі та на екрані «Ще». -->
+    <section v-if="!isApp" class="loyalty-footer py-5">
       <div class="container">
         <div class="row align-items-center g-5">
           <div class="col-lg-7">
@@ -258,6 +260,11 @@
         </div>
       </div>
     </section>
+  <template v-if="isApp">
+    <AppTabBar />
+    <AppOffline :failed="Boolean(settingsError)" />
+    <NuxtLoadingIndicator color="var(--brand-700)" :height="2" />
+  </template>
   <AppToast />
   <AdminEditDock />
   </div>
@@ -268,7 +275,8 @@ import type { SuggestItem } from '~/components/SearchSuggest.vue'
 import { useCartStore } from '~/stores/cart'
 import { useWishlistStore } from '~/stores/wishlist'
 
-const { data: settings } = await useSettings()
+const { data: settings, error: settingsError } = await useSettings()
+const isApp = Boolean(useRuntimeConfig().public.isApp)
 const { data: rootCategories } = await useRootCategories()
 
 const cartStore = useCartStore()

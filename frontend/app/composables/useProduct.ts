@@ -8,6 +8,14 @@ export const useProduct = () => {
   const addedToCart = ref<Record<number, boolean>>({})
   const { assetUrl } = useAsset()
 
+  // Короткий відгук вібрацією — лише в застосунку: на сайті телефон
+  // вібрувати не повинен.
+  const isApp = Boolean(useRuntimeConfig().public.isApp)
+
+  function haptic() {
+    if (isApp && import.meta.client) navigator.vibrate?.(12)
+  }
+
   function imgSrc(image: string | null) {
     return assetUrl(image)
   }
@@ -18,6 +26,7 @@ export const useProduct = () => {
   ) {
     cart.add({ ...product, price: parseFloat(String(product.price)), image: product.image }, qty)
     addedToCart.value[product.id] = true
+    haptic()
     addToast(
       qty > 1
         ? `${product.name} — додано ${qty} шт.`
@@ -31,6 +40,7 @@ export const useProduct = () => {
 
   function toggleWishlist(product: { id: number; name: string; price: number | string; image: string | null; slug: string }) {
     const wasInWishlist = wishlist.has(product.id)
+    haptic()
     wishlist.toggle({ ...product, price: parseFloat(String(product.price)), image: product.image })
     addToast(wasInWishlist ? 'Видалено з обраного' : 'Додано до обраного', 'wishlist')
   }

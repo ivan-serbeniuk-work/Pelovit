@@ -8,7 +8,7 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "build:app": "BUILD_TARGET=app nuxt build",
+    "build:app": "BUILD_TARGET=app NUXT_PUBLIC_API_BASE=https://develop-site.online/api NUXT_PUBLIC_ASSET_BASE=https://develop-site.online NUXT_PUBLIC_SITE_URL=https://develop-site.online nuxt build",
     "sync:app": "npm run build:app && npx cap sync",
     "open:android": "npx cap open android"
   },
