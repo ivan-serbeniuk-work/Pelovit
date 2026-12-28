@@ -103,7 +103,8 @@ class KeyCrm
             'source_uuid' => 'site-'.$order->id,
             'buyer_comment' => $order->comment,
             'manager_comment' => $managerComment,
-            'ordered_at' => $order->created_at?->format('Y-m-d H:i:s'),
+            // CRM читає час як київський, а сервер живе в UTC.
+            'ordered_at' => $order->created_at?->copy()->timezone('Europe/Kyiv')->format('Y-m-d H:i:s'),
             'buyer' => array_filter([
                 'full_name' => $fullName,
                 'email' => $order->email,
