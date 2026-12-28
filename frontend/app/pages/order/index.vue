@@ -141,7 +141,39 @@ function selectCity(city: NovaPoshtaCity) {
 }
 
 function onCityBlur() {
-  setTimeout(() => { cityDropdownOpen.value = false }, 150)
+  setTimeout(() => {
+    cityDropdownOpen.value = false
+    resolveTypedCity()
+  }, 150)
+}
+
+// Місто надруковане, але не вибране зі списку (або підставлене автозаповненням):
+// якщо Нова пошта знає рівно одне місто з такою назвою — підтверджуємо його самі,
+// інакше список відділень лишився б порожнім.
+async function resolveTypedCity() {
+  if (cityRef.value) return
+  const typed = form.city.trim()
+  if (typed.length < 2) return
+
+  let found: NovaPoshtaCity[] = []
+  try {
+    found = await searchCities(typed)
+  } catch {
+    return
+  }
+  if (cityRef.value || form.city.trim() !== typed) return
+
+  const name = typed.split(',')[0]!.trim().toLowerCase()
+  const exact = found.filter((c) => c.name.toLowerCase() === name)
+  const match = exact.length === 1 ? exact[0] : (found.length === 1 ? found[0] : undefined)
+  if (!match) return
+
+  form.city = match.area ? `${match.name}, ${match.area}` : match.name
+  cityRef.value = match.ref
+  citySuggestions.value = []
+  cityDropdownOpen.value = false
+  delete errors.value.city
+  await loadWarehouses()
 }
 
 // Нова Пошта: відділення
@@ -173,6 +205,7 @@ function onWarehouseInput() {
 
 function onWarehouseFocus() {
   warehouseDropdownOpen.value = true
+  resolveTypedCity()
 }
 
 function selectWarehouse(w: NovaPoshtaWarehouse) {
@@ -367,7 +400,8 @@ async function submitOrder() {
                     <li v-for="w in filteredWarehouses" :key="w.ref" @mousedown.prevent="selectWarehouse(w)">
                       {{ w.description }}
                     </li>
-                    <li v-if="filteredWarehouses.length === 0" class="text-muted">Нічого не знайдено</li>
+                    <li v-if="!cityRef" class="text-muted">Оберіть місто зі списку — тоді з'являться відділення</li>
+                    <li v-else-if="filteredWarehouses.length === 0" class="text-muted">Нічого не знайдено</li>
                   </template>
                 </ul>
                 <div v-if="errors.branch" class="invalid-feedback d-block">{{ errors.branch }}</div>
