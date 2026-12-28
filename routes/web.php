@@ -70,6 +70,8 @@ Route::post('/admin/settings/save', function (Request $request) {
         'app_store_url', 'google_play_url',
         'banner_text', 'min_free_shipping',
         'payment_card_number', 'payment_card_holder',
+        // Реквізити продавця для оферти та інших юридичних сторінок
+        'seller_name', 'seller_tax_id', 'seller_address',
         'calc_min_batch_total', 'calc_production_days', 'calc_spread_percent',
         // Тексти сторінки «Про нас»
         'about_intro', 'about_awards_title', 'about_cert_title',

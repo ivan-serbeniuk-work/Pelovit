@@ -532,6 +532,11 @@ async function submitOrder() {
             <button type="submit" class="btn btn-checkout-primary w-100 text-white mt-4" :disabled="submitting || cartStore.items.length === 0">
               {{ submitting ? 'Оформлення...' : 'Підтвердити замовлення' }}
             </button>
+            <p class="small text-muted text-center mt-3 mb-0">
+              Підтверджуючи замовлення, Ви приймаєте умови
+              <NuxtLink to="/oferta" target="_blank" class="text-muted">публічної оферти</NuxtLink> та
+              <NuxtLink to="/polityka-konfidentsiynosti" target="_blank" class="text-muted">політики конфіденційності</NuxtLink>.
+            </p>
           </div>
         </div>
       </div>

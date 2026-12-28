@@ -84,7 +84,10 @@ const company = [
   { to: '/opt', label: 'Оптові закупівлі' },
   { to: '/kontractne-vyrobnyctvo', label: 'Контрактне виробництво' },
   { to: '/contacts', label: 'Контакти та магазини' },
+  { to: '/oplata-i-dostavka', label: 'Оплата і доставка' },
   { to: '/obmin-ta-povernennya', label: 'Обмін та повернення' },
+  { to: '/oferta', label: 'Публічна оферта' },
+  { to: '/polityka-konfidentsiynosti', label: 'Політика конфіденційності' },
 ]
 
 const socials = computed(() => [

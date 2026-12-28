@@ -216,7 +216,10 @@
               <li class="mb-2"><NuxtLink to="/masters" class="text-dark text-decoration-none">Майстрам</NuxtLink></li>
               <li class="mb-2"><NuxtLink to="/journal" class="text-dark text-decoration-none">Блог</NuxtLink></li>
               <li class="mb-2"><NuxtLink to="/contacts" class="text-dark text-decoration-none">Адреси магазинів</NuxtLink></li>
-              <li><NuxtLink to="/obmin-ta-povernennya" class="text-dark text-decoration-none">Обмін та повернення</NuxtLink></li>
+              <li class="mb-2"><NuxtLink to="/oplata-i-dostavka" class="text-dark text-decoration-none">Оплата і доставка</NuxtLink></li>
+              <li class="mb-2"><NuxtLink to="/obmin-ta-povernennya" class="text-dark text-decoration-none">Обмін та повернення</NuxtLink></li>
+              <li class="mb-2"><NuxtLink to="/oferta" class="text-dark text-decoration-none">Публічна оферта</NuxtLink></li>
+              <li><NuxtLink to="/polityka-konfidentsiynosti" class="text-dark text-decoration-none">Політика конфіденційності</NuxtLink></li>
             </ul>
           </div>
           <div class="col-md-6 col-lg-3">

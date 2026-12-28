@@ -59,7 +59,10 @@ class SettingsPage extends Page
             $field('Розкид ціни, ±%', 'calc_spread_percent', 'number', 'Ціна показується вилкою: 12 означає ±12% від розрахунку.');
 
         $paymentHtml = $field('Номер картки для оплати', 'payment_card_number', 'text', 'Показується клієнту при виборі "Оплата на карту" — на сторінці замовлення, сторінці успіху та в листі-підтвердженні.').
-            $field('Одержувач (ПІБ)', 'payment_card_holder', 'text', 'Необовʼязково. Показується поруч із номером картки.');
+            $field('Одержувач (ПІБ)', 'payment_card_holder', 'text', 'Необовʼязково. Показується поруч із номером картки.').
+            $field('Продавець (назва ФОП або компанії)', 'seller_name', 'text', 'Показується в публічній оферті, політиці конфіденційності та на сторінці «Оплата і доставка». Напр.: ФОП Іваненко Іван Іванович.').
+            $field('Код ЄДРПОУ / РНОКПП продавця', 'seller_tax_id', 'text', 'Показується в реквізитах на юридичних сторінках.').
+            $field('Адреса продавця', 'seller_address', 'text', 'Юридична адреса для реквізитів.');
 
         $textarea = fn (string $label, string $key, string $hint = '') => "<div style='margin-bottom:16px'>
                 <label style='display:block;font-size:12px;font-weight:600;color:var(--color-base-text);opacity:.7;margin-bottom:6px'>{$label}</label>

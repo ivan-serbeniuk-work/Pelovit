@@ -36,6 +36,9 @@ class Setting extends Model
         'masters' => 'Майстрам (/masters)',
         'contract' => 'Контрактне виробництво (/kontractne-vyrobnyctvo)',
         'returns' => 'Обмін та повернення (/obmin-ta-povernennya)',
+        'delivery' => 'Оплата і доставка (/oplata-i-dostavka)',
+        'offer' => 'Публічна оферта (/oferta)',
+        'privacy' => 'Політика конфіденційності (/polityka-konfidentsiynosti)',
     ];
 
     /**
