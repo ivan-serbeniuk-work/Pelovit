@@ -124,4 +124,10 @@ return [
         explode(',', (string) env('ORDER_COPY_EMAILS', '')),
     ))),
 
+    // Те саме для листа про нову заявку з форм сайту.
+    'lead_copy_emails' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('LEAD_COPY_EMAILS', '')),
+    ))),
+
 ];

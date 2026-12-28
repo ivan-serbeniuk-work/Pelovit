@@ -282,6 +282,7 @@ async function submitOrder() {
         items: cartStore.items,
         total: orderTotal.value,
         promo_code: cartStore.promo?.code ?? null,
+        utm: getUtm(),
       },
     })
     cartStore.clear()

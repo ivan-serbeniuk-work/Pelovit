@@ -24,15 +24,22 @@ class Order extends Model
         'failed' => 'Не вдалась',
     ];
 
+    public const PAYMENT_METHOD_LABELS = [
+        'liqpay' => 'Онлайн-оплата LiqPay',
+        'card' => 'Переказ на картку',
+        'cod' => 'Накладений платіж',
+    ];
+
     protected $fillable = [
         'first_name', 'last_name', 'phone', 'email',
-        'city', 'branch', 'payment_method', 'comment',
+        'city', 'branch', 'payment_method', 'comment', 'utm',
         'items', 'total', 'discount', 'promo_code', 'status',
         'payment_status', 'payment_id',
     ];
 
     protected $casts = [
         'items' => 'array',
+        'utm' => 'array',
         'total' => 'decimal:2',
         'discount' => 'decimal:2',
     ];
@@ -61,6 +68,11 @@ class Order extends Model
     public function statusLabel(): string
     {
         return self::STATUS_LABELS[$this->status] ?? $this->status;
+    }
+
+    public function paymentMethodLabel(): string
+    {
+        return self::PAYMENT_METHOD_LABELS[$this->payment_method] ?? (string) $this->payment_method;
     }
 
     public function paymentStatusLabel(): string

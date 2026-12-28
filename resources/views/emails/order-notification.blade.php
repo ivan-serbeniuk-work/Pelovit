@@ -32,9 +32,12 @@
 @if($order->branch)
 - **Відділення НП:** {{ $order->branch }}
 @endif
-- **Оплата:** {{ $order->payment_method === 'card' ? 'Карткою' : 'Накладний платіж' }}
+- **Оплата:** {{ $order->paymentMethodLabel().($order->payment_method === 'liqpay' ? ' ('.$order->paymentStatusLabel().')' : '') }}
 @if($order->comment)
 - **Коментар:** {{ $order->comment }}
+@endif
+@if($utm = \App\Support\Utm::summary($order->utm))
+- **Реклама (UTM):** {{ $utm }}
 @endif
 
 <x-mail::button :url="config('app.url') . '/admin'">

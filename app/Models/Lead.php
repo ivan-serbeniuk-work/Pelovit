@@ -16,6 +16,11 @@ class Lead extends Model
         'company',
         'details',
         'source',
+        'utm',
         'status',
+    ];
+
+    protected $casts = [
+        'utm' => 'array',
     ];
 }

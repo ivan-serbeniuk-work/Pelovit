@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\PromoCode;
 use App\Services\LiqPayService;
 use App\Services\OrderNotifier;
+use App\Support\Utm;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +47,9 @@ class OrderApiController extends Controller
             'items.*.price' => 'required|numeric',
             'items.*.qty' => 'required|integer|min:1',
             'promo_code' => 'nullable|string|max:64',
+            ...Utm::rules(),
         ]);
+        $validated['utm'] = Utm::clean($validated['utm'] ?? null);
 
         // LiqPay must be configured before it can be offered; otherwise the
         // customer would be redirected to a broken checkout with an empty key.

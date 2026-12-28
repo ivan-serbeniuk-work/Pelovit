@@ -45,6 +45,7 @@ async function submit() {
         company: props.showCompany ? form.company || undefined : undefined,
         details: props.details || undefined,
         source: props.source,
+        utm: getUtm(),
       },
     })
     success.value = true

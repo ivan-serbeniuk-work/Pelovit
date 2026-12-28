@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\MoonShine\Resources\Lead\Pages;
 
 use App\MoonShine\Resources\Lead\LeadResource;
+use App\Support\Utm;
 use MoonShine\Contracts\Core\TypeCasts\DataWrapperContract;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Contracts\UI\FieldContract;
@@ -14,6 +15,7 @@ use MoonShine\Support\ListOf;
 use MoonShine\UI\Components\Layout\Box;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Phone;
+use MoonShine\UI\Fields\Preview;
 use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Text;
 use MoonShine\UI\Fields\Textarea;
@@ -45,6 +47,8 @@ class LeadFormPage extends FormPage
                 Select::make('Статус', 'status')
                     ->options(['new' => 'Новий', 'in_progress' => 'В роботі', 'done' => 'Завершено'])
                     ->required(),
+                Preview::make('Реклама (UTM)', 'utm', static fn ($value) => htmlspecialchars(Utm::summary(is_string($value) ? json_decode($value, true) : $value) ?? '—')),
+                Preview::make('Картка в KeyCRM', 'keycrm_id', static fn ($value) => $value ? '№ '.(int) $value : 'не передано'),
             ]),
         ];
     }

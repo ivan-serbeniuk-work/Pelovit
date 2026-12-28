@@ -11,4 +11,7 @@
 {{ $lead->details }}
 @endif
 Джерело: {{ $lead->source }}
+@if($utm = \App\Support\Utm::summary($lead->utm))
+Реклама (UTM): {{ $utm }}
+@endif
 Дата: {{ $lead->created_at?->format('d.m.Y H:i') }}

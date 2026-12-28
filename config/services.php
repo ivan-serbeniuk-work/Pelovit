@@ -39,6 +39,21 @@ return [
         'key' => env('NOVA_POSHTA_API_KEY'),
     ],
 
+    // Замовлення й заявки з сайту → KeyCRM. Без ключа інтеграція вимкнена.
+    // id-шники — з довідників CRM замовника: джерело «Сайт», служба доставки
+    // (відправник Нової пошти), способи оплати, воронки B2C/B2B.
+    'keycrm' => [
+        'key' => env('KEYCRM_API_KEY'),
+        'url' => env('KEYCRM_API_URL', 'https://openapi.keycrm.app/v1'),
+        'source_id' => env('KEYCRM_SOURCE_ID', 8),
+        'delivery_service_id' => env('KEYCRM_DELIVERY_SERVICE_ID', 4),
+        'payment_cod_id' => env('KEYCRM_PAYMENT_COD_ID', 7),
+        'payment_liqpay_id' => env('KEYCRM_PAYMENT_LIQPAY_ID'),
+        'order_number_field' => env('KEYCRM_ORDER_NUMBER_FIELD', 'OR_1010'),
+        'pipeline_id' => env('KEYCRM_PIPELINE_ID', 2),
+        'pipeline_b2b_id' => env('KEYCRM_PIPELINE_B2B_ID', 3),
+    ],
+
     'liqpay' => [
         'public_key' => env('LIQPAY_PUBLIC_KEY'),
         'private_key' => env('LIQPAY_PRIVATE_KEY'),

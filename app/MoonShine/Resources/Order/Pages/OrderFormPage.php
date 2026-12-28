@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\MoonShine\Resources\Order\Pages;
 
 use App\MoonShine\Resources\Order\OrderResource;
+use App\Support\Utm;
 use MoonShine\Contracts\Core\TypeCasts\DataWrapperContract;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Contracts\UI\FieldContract;
@@ -108,6 +109,8 @@ class OrderFormPage extends FormPage
                         ])->readonly(),
                         Number::make('Сума', 'total')->readonly(),
                         Text::make('ID платежу LiqPay', 'payment_id')->readonly(),
+                        Preview::make('Реклама (UTM)', 'utm', static fn ($value) => htmlspecialchars(Utm::summary(is_string($value) ? json_decode($value, true) : $value) ?? '—')),
+                        Preview::make('Замовлення в KeyCRM', 'keycrm_id', static fn ($value) => $value ? '№ '.(int) $value : 'не передано'),
                     ])->columnSpan(6),
                 ]),
                 Textarea::make('Коментар', 'comment')->readonly(),

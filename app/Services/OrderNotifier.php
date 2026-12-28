@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Sends the customer confirmation and admin notification emails for an order.
+ * Sends the customer confirmation and admin notification emails for an order
+ * and hands the order over to KeyCRM.
  *
  * Shared by the order-creation flow (card/cod, sent immediately) and the LiqPay
  * callback (liqpay, sent once payment is confirmed). Failures are logged, never
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\Mail;
  */
 class OrderNotifier
 {
+    public function __construct(private KeyCrm $keyCrm) {}
+
     public function send(Order $order): void
     {
         try {
@@ -41,5 +44,9 @@ class OrderNotifier
                 Log::error("Order notification to {$recipient} failed: ".$e->getMessage());
             }
         }
+
+        // Туди ж, де листи: замовлення потрапляє в CRM у ту саму мить, коли
+        // про нього дізнаються менеджери (для LiqPay — після оплати).
+        $this->keyCrm->pushOrder($order);
     }
 }

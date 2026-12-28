@@ -30,7 +30,7 @@
 @if($order->branch)
 - **Відділення НП:** {{ $order->branch }}
 @endif
-- **Оплата:** {{ $order->payment_method === 'card' ? 'Оплата карткою' : 'Накладний платіж' }}
+- **Оплата:** {{ $order->paymentMethodLabel() }}
 @if($order->comment)
 - **Коментар:** {{ $order->comment }}
 @endif
